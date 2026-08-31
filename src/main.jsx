@@ -121,7 +121,17 @@ function ProjectHero({ project, index }) {
 }
 
 function Projects() {
-  return <section className="projects" id="projetos"><div className="projects-heading"><span>Projetos disponíveis</span><h2>Escolha o contexto que mais desperta sua curiosidade.</h2><p>Cada site reúne briefing, base de dados, roteiro, glossário e sugestões de indicadores.</p></div>{projects.map((project, index) => <ProjectHero key={project.slug} project={project} index={index} />)}</section>
+  return <section className="projects" id="projetos">
+    <div className="projects-background" aria-hidden="true">
+      <motion.i className="project-glow glow-one" animate={{ x: [0, 110, -35, 0], y: [0, -70, 45, 0], scale: [1, 1.15, .92, 1] }} transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.i className="project-glow glow-two" animate={{ x: [0, -85, 55, 0], y: [0, 65, -30, 0], scale: [1, .9, 1.12, 1] }} transition={{ duration: 27, repeat: Infinity, ease: 'easeInOut' }} />
+      <motion.i className="project-glow glow-three" animate={{ x: [0, 45, -60, 0], y: [0, -45, 35, 0] }} transition={{ duration: 19, repeat: Infinity, ease: 'easeInOut' }} />
+      <div className="project-mesh" />
+      <div className="project-rings" />
+    </div>
+    <div className="projects-heading"><span>Projetos disponíveis</span><h2>Escolha o contexto que mais desperta sua curiosidade.</h2><p>Cada site reúne briefing, base de dados, roteiro, glossário e sugestões de indicadores.</p></div>
+    {projects.map((project, index) => <ProjectHero key={project.slug} project={project} index={index} />)}
+  </section>
 }
 
 function Resources() {
