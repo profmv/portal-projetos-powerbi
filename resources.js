@@ -1,4 +1,4 @@
-window.RESOURCES=[
+export const RESOURCES=[
 {cat:'Importação',type:'Microsoft Learn',title:'Fontes de dados no Power BI Desktop',desc:'Visão geral do Obter Dados, conectores e modos de conexão.',url:'https://learn.microsoft.com/pt-br/power-bi/connect-data/desktop-data-sources'},
 {cat:'Importação',type:'Microsoft Learn',title:'Conectar a arquivos de texto e CSV',desc:'Configuração de delimitador, codificação e detecção de tipos.',url:'https://learn.microsoft.com/pt-br/power-query/connectors/text-csv'},
 {cat:'Importação',type:'Microsoft Learn',title:'Importar arquivos de uma pasta',desc:'Combinar vários arquivos com a mesma estrutura usando Power Query.',url:'https://learn.microsoft.com/pt-br/power-query/connectors/folder'},

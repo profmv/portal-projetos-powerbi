@@ -1,0 +1,14 @@
+{
+  "name": "portal-projetos-powerbi",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
+  "dependencies": {
+    "lucide-react": "1.37.0",
+    "motion": "13.1.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": { "@vitejs/plugin-react": "6.1.1", "vite": "8.2.2" }
+}

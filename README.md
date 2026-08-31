@@ -2,6 +2,9 @@
 
 Landing page centralizadora dos oito desafios educacionais de Power BI.
 
+O portal usa React, Vite e Motion. A interface combina uma abertura editorial,
+animações orgânicas, paralaxe e hero sections próprias para cada projeto.
+
 ## Conteúdo
 
 - acesso aos sites e bases de cada empresa fictícia;
@@ -19,3 +22,13 @@ Pages é um site estático e não recebe arquivos diretamente.
 ```powershell
 python tools/generate_templates.py
 ```
+
+## Desenvolver e publicar
+
+```powershell
+npm install
+npm run dev
+npm run build
+```
+
+O build para o GitHub Pages é gerado em `docs/`.
