@@ -19,10 +19,12 @@ const projects = [
   { slug: 'acredits', short: 'Acredits', name: 'Acredits Financeira', sector: 'Crédito cooperativo', logo: 'acredits-logo.png', hero: 'acredits-hero.png', color: '#7a67b7', url: 'https://profmv.github.io/kit-acredits-financeira/', desc: 'Analise propostas, contratos, parcelas, saldos mensais, rating e inadimplência.', tags: ['Crédito', 'Carteira', 'Risco', 'Safra'] },
   { slug: 'alianca', short: 'Aliança', name: 'Aliança Gleba Palhano F.C.', sector: 'Gestão esportiva', logo: 'alianca-logo.png', hero: 'alianca-hero.png', color: '#e85a12', url: 'https://profmv.github.io/kit-alianca-gleba-palhano/', desc: 'Relacione partidas, sócios, churn, bilheteria, loja e desempenho esportivo.', tags: ['Coortes', 'Churn', 'Elenco', 'Receitas'] },
   { slug: 'moinhos', short: 'Moinhos de Ouro', name: 'Moinhos de Ouro', sector: 'Indústria de alimentos', logo: 'moinhos-logo.png', hero: 'moinhos-hero.jpg', color: '#a27b26', url: 'https://profmv.github.io/kit-moinhos-de-ouro/', desc: 'Explore pedidos, produtos, clientes, vendedores, unidades, produção e logística.', tags: ['Vendas', 'Produção', 'Logística', 'Metas'] },
+  { slug: 'espelho-da-cidade', short: 'Espelho da Cidade', name: 'Espelho da Cidade', sector: 'Equidade no serviço público', mark: 'EC', hero: 'espelho-da-cidade-hero.png', color: '#66c2b6', url: `${BASE}projetos/espelho-da-cidade/`, internal: true, desc: 'Compare a população com o quadro municipal e investigue como as oportunidades de carreira variam por grupo, área e território.', tags: ['Representação', 'Carreiras', 'Remuneração', 'LGPD'] },
+  { slug: 'sala-situacao-fiscal', short: 'Sala de Situação Fiscal', name: 'Sala de Situação Fiscal', sector: 'Finanças públicas', mark: 'SF', hero: 'sala-situacao-fiscal-hero.png', color: '#9cc7a7', url: `${BASE}projetos/sala-situacao-fiscal/`, internal: true, desc: 'Acompanhe a arrecadação, o orçamento e as compras para avaliar a situação fiscal de Serra Dourada e de seus municípios.', tags: ['Orçamento', 'Responsabilidade fiscal', 'Compras públicas', 'Obras'] },
 ]
 
 const steps = [
-  { number: '1', title: 'Escolha um projeto', text: 'Conheça o contexto da empresa e baixe a base V1 não normalizada.' },
+  { number: '1', title: 'Escolha um projeto', text: 'Conheça o cenário e baixe a base V1 não normalizada.' },
   { number: '2', title: 'Prepare os dados', text: 'Importe, limpe, transforme e separe corretamente cada entidade.' },
   { number: '3', title: 'Construa o modelo', text: 'Crie relacionamentos, medidas DAX e valide os indicadores.' },
   { number: '4', title: 'Monte o dashboard', text: 'Organize a narrativa visual, revise filtros e teste a experiência.' },
@@ -32,6 +34,7 @@ const steps = [
 const variants = [['executivo', 'Executivo'], ['analitico', 'Analítico'], ['narrativa', 'Narrativa'], ['detalhamento', 'Detalhamento']]
 
 function ProjectLogo({ project, decorative = false }) {
+  if (project.mark) return <b className="civic-mark" aria-hidden="true">{project.mark}</b>
   if (!project.logo) return <span className="hotel-logo" aria-hidden={decorative}><b>H</b><i>Horizonte</i></span>
   return <img src={`${BASE}assets/projects/${project.logo}`} alt={decorative ? '' : `Logo ${project.name}`} />
 }
@@ -84,7 +87,7 @@ function Intro() {
     <motion.div className="intro-decoration" style={{ y }} aria-hidden="true">PBI</motion.div>
     <div className="intro-copy">
       <h1>Projetos para praticar Power BI.</h1>
-      <p>Escolha uma empresa fictícia, trabalhe a base desde a normalização e entregue um dashboard completo.</p>
+      <p>Escolha um cenário fictício, trabalhe a base desde a normalização e entregue um dashboard completo.</p>
       <div className="intro-actions"><a href="#projetos">Ver os projetos <ArrowDown size={17} /></a><a href="#como-funciona">Entender a atividade</a></div>
     </div>
     <HeroCollage />
@@ -107,7 +110,7 @@ function ProjectHero({ project, index }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
   const imageY = useTransform(scrollYProgress, [0, 1], ['-7%', '7%'])
   const copyY = useTransform(scrollYProgress, [0, 1], [35, -25])
-  return <article className={`project-hero ${index % 2 ? 'align-right' : ''}`} ref={ref} style={{ '--accent': project.color }}>
+  return <article className={`project-hero ${index % 2 && !project.internal ? 'align-right' : ''}`} ref={ref} style={{ '--accent': project.color }}>
     <motion.div className="project-image" style={{ y: imageY, backgroundImage: `url(${BASE}assets/projects/${project.hero})` }} />
     <div className="project-shade" />
     <motion.div className="project-content" style={{ y: copyY }}>
@@ -115,7 +118,7 @@ function ProjectHero({ project, index }) {
       <span className="project-sector">{String(index + 1).padStart(2, '0')} · {project.sector}</span>
       <h3>{project.name}</h3><p>{project.desc}</p>
       <div className="project-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-      <a href={project.url} target="_blank" rel="noopener">Abrir projeto <ArrowUpRight size={18} /></a>
+      <a href={project.url} target={project.internal ? undefined : '_blank'} rel={project.internal ? undefined : 'noopener'}>Abrir projeto <ArrowUpRight size={18} /></a>
     </motion.div>
   </article>
 }
@@ -191,7 +194,7 @@ function Submission() {
 }
 
 function Footer() {
-  return <footer><a className="nav-brand" href="#inicio"><span>PB</span><strong>Projetos Power BI</strong></a><p>Empresas, pessoas e dados são fictícios. Atividades criadas para aprendizagem prática.</p><div><a href="#projetos">Projetos</a><a href="#materiais">Materiais</a><a href="#entrega">Entrega</a></div></footer>
+  return <footer><a className="nav-brand" href="#inicio"><span>PB</span><strong>Projetos Power BI</strong></a><p>Os cenários, as pessoas e os dados dos exercícios são fictícios.</p><div><a href="#projetos">Projetos</a><a href="#materiais">Materiais</a><a href="#entrega">Entrega</a></div></footer>
 }
 
 function App() {

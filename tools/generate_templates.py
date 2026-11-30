@@ -25,6 +25,10 @@ PROJECTS = [
      "colors":["#004E98","#3A6EA5","#FF6700","#EBEBEB"]},
     {"slug":"moinhos", "name":"Moinhos de Ouro", "logo":"moinhos-logo.png",
      "colors":["#231F20","#8C6A22","#D4AF37","#F6F0DF"]},
+    {"slug":"espelho-da-cidade", "name":"Espelho da Cidade", "logo":None, "mark":"EC",
+     "colors":["#143B40","#287C74","#EAB768","#E1EEEA"]},
+    {"slug":"sala-situacao-fiscal", "name":"Sala de Situação Fiscal", "logo":None, "mark":"SF",
+     "colors":["#23363E","#456C57","#DEA85E","#E7EEE8"]},
 ]
 
 FONT_REG = Path("C:/Windows/Fonts/arial.ttf")
@@ -63,6 +67,11 @@ def label(img, xy, text, size=24, color=(255,255,255), bold=False, anchor=None):
 def logo_for(project, max_size=(190,100)):
     if project['logo']:
         im=Image.open(ASSETS/project['logo']).convert('RGBA')
+    elif project.get('mark'):
+        im=Image.new('RGBA',(122,100),(0,0,0,0))
+        d=ImageDraw.Draw(im)
+        d.rounded_rectangle((16,9,106,91),radius=20,fill=rgba(project['colors'][2]))
+        d.text((61,51),project['mark'],font=font(40,True),fill=rgba(project['colors'][0]),anchor='mm')
     else:
         im=Image.new('RGBA',(260,150),(0,0,0,0)); d=ImageDraw.Draw(im)
         d.rounded_rectangle((15,15,135,135),radius=28,fill=rgba(project['colors'][1]))

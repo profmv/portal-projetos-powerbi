@@ -2,3 +2,13 @@ __pycache__/
 *.py[cod]
 .DS_Store
 node_modules/
+
+# Instructor-only answers and calibrated generation sources.
+/artifacts/fase-1/
+/artifacts/fase-2/*.py
+/artifacts/fase-2/planilhas.mjs
+/artifacts/fase-2/handoff/
+/artifacts/fase-2/saidas/verificacao-*.md
+/artifacts/fase-3/*/guia-docente.md
+/artifacts/fase-3/handoff/
+/gerar-datasets-fase-2.bat
