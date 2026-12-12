@@ -1,0 +1,98 @@
+{
+  "protocol_version": "1.0",
+  "task_id": "C1",
+  "status": "done",
+  "metadata": {
+    "reported_at": "2026-12-12T11:44:22Z",
+    "model": "opus",
+    "session_id": "session_01M5omcgNtTecbfDdzREhjNk",
+    "branch": "claude/hopeful-curie-wj034c-c1-espelho-data",
+    "head_commit": "f5b6a2c"
+  },
+  "summary": "Replaced the Espelho da Cidade ZIP with a simplified v2 student dataset: 1_tabela_unica/quadro_servidores_2023_2025.csv (32166 rows incl. 50 exact duplicates, 34 prefixed columns SRV-/QDR-/CAR-/UNI-/DIS-, grain vinculo x year 2023-2025, state replayed from v1 movimentacoes), 2_auxiliar/censo_distritos.csv (84 rows, wide by raca/cor plus Total, district as bare number vs Dxx in the main file) and a pt-BR LEIA-ME. ZIP 1.05 MB. Public spec at artifacts/fase-2/saidas/espec-espelho-da-cidade.json. Answer key (17 measures by year, 2025 by gender, race, district, secretariat; defect counts; PQ steps; DAX) in the gitignored guia-docente, delivered with the generator via send_message. An independent cleaner written only from the LEIA-ME and spec reproduced the clean snapshot with 0 mismatching cells.",
+  "acceptance": [
+    {
+      "id": "A1",
+      "result": "pass",
+      "evidence": "unzip -l: 1_tabela_unica/quadro_servidores_2023_2025.csv (8.96 MB raw), 2_auxiliar/censo_distritos.csv, LEIA-ME.md; ZIP size 1048245 bytes < 8 MB"
+    },
+    {
+      "id": "A2",
+      "result": "pass",
+      "evidence": "pandas assertion: 32166 rows, 34 columns, all prefixed SRV-/QDR-/CAR-/UNI-/DIS-"
+    },
+    {
+      "id": "A3",
+      "result": "pass",
+      "evidence": "Independent sonnet cleaner (no generator access) on the final file: 50 duplicates removed (= injected), 32116 rows, key set equal, 0 mismatching cells over 34 columns, 0 orphan keys for dim_servidor/dim_cargo/dim_unidade/dim_distrito, each dimension key has one attribute tuple; assertion script exit 0"
+    },
+    {
+      "id": "A4",
+      "result": "pass",
+      "evidence": "guia-docente sections 7.1-7.7: all measures for 2023/2024/2025, 2025 by gender, 2025 representation index by race, by district, by secretariat, suppression cells; numbers rendered from medidas.json, cross-checked against the independent cleaner's measures (73 values, 0 differences beyond rounding, pre-final run)"
+    },
+    {
+      "id": "A5",
+      "result": "pass",
+      "evidence": "Two runs of the final generator: identical ZIP SHA-256 676db71cb8a03429e72c29a89fcd8d3e3303c96d70e032682e2855c1ebcc9464 (fixed ZipInfo dates, sorted members)"
+    },
+    {
+      "id": "A6",
+      "result": "pass",
+      "evidence": "First 3 bytes of all CSVs, LEIA-ME, spec and guia are not EF BB BF; emoji regex scan clean; LEIA-ME in pt-BR"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "artifacts/fase-2/saidas/base-v1-espelho-da-cidade.zip",
+      "description": "Replaced with the v2 student ZIP (3 members). Original v1 recoverable via git show 5fe9923:artifacts/fase-2/saidas/base-v1-espelho-da-cidade.zip"
+    },
+    {
+      "path": "artifacts/fase-2/saidas/espec-espelho-da-cidade.json",
+      "description": "Public-safe spec: columns, grain, row counts, 8-table target model, 17 measure definitions without values, dirtiness categories without counts"
+    },
+    {
+      "path": ".agents/reports/C1.json",
+      "description": "This report"
+    }
+  ],
+  "instructor_files": [
+    {
+      "target_path": "artifacts/fase-2/gerar_espelho_v2.py",
+      "delivered_via": "send_message",
+      "note": "Delivered without the LEIA_ME_TEXT literal (set to None) to save message size; restore it from LEIA-ME.md in the committed v2 ZIP, or run with --leia-me <path>. Output is then byte-identical."
+    },
+    {
+      "target_path": "artifacts/fase-3/espelho-da-cidade/guia-docente.md",
+      "delivered_via": "send_message",
+      "note": "Delivered as rendered at 11:45 UTC; numbers come from the final generation."
+    }
+  ],
+  "subagents": [
+    {
+      "role": "Adversarial reviewer (grain/keys)",
+      "model": "opus",
+      "task": "Recompute grain, state replay, keys, reversibility from v1",
+      "outcome": "Checks 1-7 pass. Issues found and fixed: absences kept on original matriculas made post-2019 cohorts structurally zero (now re-assigned at random to active vinculos); padded v1 unit names in ground truth (now trimmed); leadership check now asserted. Placeholder LEIA-ME was already fixed. Turnover start stock clarified in spec and guide."
+    },
+    {
+      "role": "Reference cleaner and answer-key verification",
+      "model": "sonnet",
+      "task": "Independent pandas cleaner from LEIA-ME + spec only, compare with ground truth, recompute measures",
+      "outcome": "First run exposed the padded unit names; after the fix 0 mismatching cells; measures agree with the answer key"
+    }
+  ],
+  "risks": [
+    "v1 has no health absences after 2022: 2023-2025 absences are 2017-2019 episodes re-dated +6 years and randomly re-assigned (seeded). Parental leave exists only in 2024-2025 (single 2020 cohort re-dated), 0 in 2023.",
+    "QDR-tipo_vinculo is constant (Efetivo) in 2023-2025; leadership is small in 2023 (40 vinculos) vs 223/240 later, inherited from v1.",
+    "Gender pay gap (~19.9%) is driven mostly by occupational segregation in v1 pay tables; within-cargo gap ~3%.",
+    "CAR-escolaridade_exigida is a fictional attribute derived from the cargo code (v1 career attributes were constant)."
+  ],
+  "pending": [
+    "Profiling and LEIA-ME writing were done by the child directly instead of haiku/sonnet subagents (small scope, deadline); RACI deviation only.",
+    "Manager should place the two instructor files at their target paths (gitignored).",
+    "Restore LEIA_ME_TEXT in the delivered generator copy (see instructor_files note) before rerunning without --leia-me."
+  ],
+  "handoff": null,
+  "needs_user": []
+}
