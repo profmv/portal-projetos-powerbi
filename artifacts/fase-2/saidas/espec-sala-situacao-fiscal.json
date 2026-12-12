@@ -1,0 +1,360 @@
+{
+  "kit": "sala-situacao-fiscal",
+  "version": "v2",
+  "public_safe": true,
+  "note": "Public spec for writers of student-facing text. Contains structure only: no answer values, no defect counts or locations.",
+  "zip": {
+    "path": "artifacts/fase-2/saidas/base-v1-sala-situacao-fiscal.zip",
+    "files": [
+      "1_tabela_unica/execucao_municipal_2023_2025.csv",
+      "2_auxiliar/populacao_municipios.csv",
+      "LEIA-ME.md"
+    ],
+    "encoding": "UTF-8 without BOM",
+    "separator": ";",
+    "line_endings": "LF"
+  },
+  "period": {
+    "from": "2023-01",
+    "to": "2025-12",
+    "months": 36
+  },
+  "entities": {
+    "municipios": 96,
+    "funcoes": 6,
+    "regioes": 8
+  },
+  "main_csv": {
+    "path": "1_tabela_unica/execucao_municipal_2023_2025.csv",
+    "grain": "municipio x mes de competencia x funcao de governo (rows of all prefixes share this row grain, but MUN- and REC- columns belong to coarser entities)",
+    "rows_including_duplicates": 20783,
+    "rows_unique_grain": 20736,
+    "columns": [
+      {
+        "name": "MUN-CODIGO",
+        "prefix": "MUN",
+        "type": "text(7)",
+        "meaning": "Municipio code, primary key of dim_municipio. Never altered."
+      },
+      {
+        "name": "MUN-NOME",
+        "prefix": "MUN",
+        "type": "text",
+        "meaning": "Municipio name."
+      },
+      {
+        "name": "MUN-COD_REGIAO",
+        "prefix": "MUN",
+        "type": "text",
+        "meaning": "Planning region code R01-R08."
+      },
+      {
+        "name": "MUN-REGIAO",
+        "prefix": "MUN",
+        "type": "text",
+        "meaning": "Planning region name."
+      },
+      {
+        "name": "MUN-CAPITAL",
+        "prefix": "MUN",
+        "type": "flag Sim/Nao",
+        "meaning": "State capital flag."
+      },
+      {
+        "name": "MUN-INICIO_CONSORCIO",
+        "prefix": "MUN",
+        "type": "date or blank",
+        "meaning": "Health consortium start date; blank when not a member."
+      },
+      {
+        "name": "FUN-CODIGO",
+        "prefix": "FUN",
+        "type": "text(2)",
+        "meaning": "Funcao de governo code, primary key of dim_funcao. Never altered."
+      },
+      {
+        "name": "FUN-NOME",
+        "prefix": "FUN",
+        "type": "text",
+        "meaning": "Funcao name."
+      },
+      {
+        "name": "FUN-MINIMO_CONSTITUCIONAL",
+        "prefix": "FUN",
+        "type": "percent or blank",
+        "meaning": "Constitutional minimum over the calculation base (Saude 15%, Educacao 25%)."
+      },
+      {
+        "name": "EXE-COMPETENCIA",
+        "prefix": "EXE",
+        "type": "month",
+        "meaning": "Competence month of the row (applies to EXE- and REC- values)."
+      },
+      {
+        "name": "EXE-DOTACAO_ATUALIZADA",
+        "prefix": "EXE",
+        "type": "money",
+        "meaning": "Monthly share of the updated appropriation (disbursement schedule); additive over months."
+      },
+      {
+        "name": "EXE-EMPENHADO",
+        "prefix": "EXE",
+        "type": "money",
+        "meaning": "Committed expense in the month."
+      },
+      {
+        "name": "EXE-LIQUIDADO",
+        "prefix": "EXE",
+        "type": "money",
+        "meaning": "Accrued (liquidated) expense in the month; reference for realized expense and minimums."
+      },
+      {
+        "name": "EXE-PAGO",
+        "prefix": "EXE",
+        "type": "money",
+        "meaning": "Paid expense in the month."
+      },
+      {
+        "name": "REC-IMPOSTOS_LOCAIS",
+        "prefix": "REC",
+        "type": "money",
+        "meaning": "Local taxes of the month (municipio x month fact)."
+      },
+      {
+        "name": "REC-OUTRAS_RECEITAS_PROPRIAS",
+        "prefix": "REC",
+        "type": "money",
+        "meaning": "Other own revenue of the month."
+      },
+      {
+        "name": "REC-RECEITA_PROPRIA",
+        "prefix": "REC",
+        "type": "money",
+        "meaning": "Subtotal own revenue = impostos locais + outras proprias."
+      },
+      {
+        "name": "REC-TRANSF_SERRA_DOURADA",
+        "prefix": "REC",
+        "type": "money",
+        "meaning": "Transfers from the state of Serra Dourada."
+      },
+      {
+        "name": "REC-DEMAIS_TRANSFERENCIAS",
+        "prefix": "REC",
+        "type": "money",
+        "meaning": "Other transfers (federal and other)."
+      },
+      {
+        "name": "REC-TRANSFERENCIAS",
+        "prefix": "REC",
+        "type": "money",
+        "meaning": "Subtotal transfers."
+      },
+      {
+        "name": "REC-DEMAIS_RECEITAS",
+        "prefix": "REC",
+        "type": "money",
+        "meaning": "Other revenue."
+      },
+      {
+        "name": "REC-RECEITA_TOTAL",
+        "prefix": "REC",
+        "type": "money",
+        "meaning": "Total revenue = propria + transferencias + demais receitas."
+      }
+    ]
+  },
+  "auxiliary_csv": {
+    "path": "2_auxiliar/populacao_municipios.csv",
+    "rows": 96,
+    "columns": [
+      "cod_municipio",
+      "pop_2023",
+      "pop_2024",
+      "pop_2025"
+    ],
+    "shape": "wide by year (requires unpivot)",
+    "key_note": "Municipio code in a different text format from MUN-CODIGO; must be normalized before the relationship."
+  },
+  "target_model": {
+    "tables": [
+      {
+        "name": "fato_execucao",
+        "grain": "municipio x mes x funcao",
+        "keys": [
+          "codigo_municipio",
+          "data_competencia",
+          "codigo_funcao"
+        ],
+        "rows": 20736
+      },
+      {
+        "name": "fato_receita",
+        "grain": "municipio x mes",
+        "keys": [
+          "codigo_municipio",
+          "data_competencia"
+        ],
+        "rows": 3456
+      },
+      {
+        "name": "fato_populacao",
+        "grain": "municipio x ano",
+        "keys": [
+          "codigo_municipio",
+          "ano"
+        ],
+        "rows": 288
+      },
+      {
+        "name": "dim_municipio",
+        "grain": "municipio",
+        "keys": [
+          "codigo_municipio"
+        ],
+        "rows": 96
+      },
+      {
+        "name": "dim_funcao",
+        "grain": "funcao",
+        "keys": [
+          "codigo_funcao"
+        ],
+        "rows": 6
+      },
+      {
+        "name": "dim_calendario",
+        "grain": "dia 2023-01-01..2025-12-31",
+        "keys": [
+          "data"
+        ],
+        "rows": 1096
+      }
+    ],
+    "relationships": [
+      "dim_municipio[codigo_municipio] 1:* fato_execucao, fato_receita, fato_populacao",
+      "dim_funcao[codigo_funcao] 1:* fato_execucao",
+      "dim_calendario[data] 1:* fato_execucao[data_competencia], fato_receita[data_competencia] (first day of month)",
+      "fato_populacao has no calendar relationship; the population measure reads the last year in the filter context"
+    ],
+    "single_direction_filters": true
+  },
+  "measures": [
+    {
+      "name": "Dotação",
+      "definition": "SUM of monthly dotacao atualizada"
+    },
+    {
+      "name": "Empenhado",
+      "definition": "SUM of empenhado"
+    },
+    {
+      "name": "Liquidado",
+      "definition": "SUM of liquidado (estornos included)"
+    },
+    {
+      "name": "Pago",
+      "definition": "SUM of pago"
+    },
+    {
+      "name": "% Execução",
+      "definition": "Liquidado / Dotação"
+    },
+    {
+      "name": "Restos a pagar do período (proxy)",
+      "definition": "Empenhado - Pago"
+    },
+    {
+      "name": "Receita Total",
+      "definition": "SUM of fato_receita receita_total"
+    },
+    {
+      "name": "Receita Própria",
+      "definition": "SUM of receita_propria"
+    },
+    {
+      "name": "% Autonomia",
+      "definition": "Receita Própria / Receita Total"
+    },
+    {
+      "name": "Dependência de Transferências",
+      "definition": "Transferências / Receita Total"
+    },
+    {
+      "name": "População",
+      "definition": "SUM of population for the last year in context"
+    },
+    {
+      "name": "Despesa per capita",
+      "definition": "Liquidado / População"
+    },
+    {
+      "name": "Receita per capita",
+      "definition": "Receita Total / População"
+    },
+    {
+      "name": "Base Mínimos",
+      "definition": "impostos locais + transferências (state + other)"
+    },
+    {
+      "name": "% Aplicado Saúde",
+      "definition": "Liquidado in funcao 10 / Base Mínimos (compare with 15%)"
+    },
+    {
+      "name": "% Aplicado Educação",
+      "definition": "Liquidado in funcao 12 / Base Mínimos (compare with 25%)"
+    },
+    {
+      "name": "Municípios abaixo do mínimo (Saúde / Educação)",
+      "definition": "count of municipios whose yearly % aplicado is below the minimum"
+    },
+    {
+      "name": "Liquidado YTD",
+      "definition": "TOTALYTD of Liquidado"
+    },
+    {
+      "name": "Liquidado YoY %",
+      "definition": "Liquidado / Liquidado same period last year - 1"
+    },
+    {
+      "name": "Resultado orçamentário (optional)",
+      "definition": "Receita Total - Liquidado"
+    },
+    {
+      "name": "Liquidado real (optional)",
+      "definition": "Liquidado x 100 / price index of the year (base 2025)"
+    }
+  ],
+  "dirtiness_categories": [
+    "whitespace (leading, trailing, doubled)",
+    "mixed case",
+    "accents dropped in part of the rows",
+    "multiple month formats in the competence column",
+    "money as R$ text, decimal comma and decimal point mixed",
+    "synonyms and abbreviations of funcao names",
+    "mixed boolean flag spellings",
+    "mixed date formats",
+    "percent written as % or as a fraction",
+    "exact duplicate rows",
+    "negative values representing estornos (valid data, not a defect)",
+    "auxiliary key in a different code format",
+    "auxiliary file wide by year"
+  ],
+  "learning_goals_teacher_text": [
+    "Recognize that REC- columns are a municipio x month fact repeated on every funcao row; separate fato_receita before summing (grain trap).",
+    "Build dimensions from codes, never from names.",
+    "Keep estornos; do not filter negative values.",
+    "Convert types only after normalizing formats; check totals before and after each step."
+  ],
+  "dropped_from_v1": [
+    "procurement",
+    "contracts and amendments",
+    "works",
+    "pension and payroll",
+    "state-level budget and LOA",
+    "monthly tax collection files",
+    "transfers workbook",
+    "legal parameters workbook",
+    "map"
+  ]
+}
