@@ -14,11 +14,11 @@ Você recebe um retrato do quadro em 31 de dezembro de 2023, 2024 e 2025 e uma t
 
 | Pasta | Arquivo | Grão | O que observar |
 |---|---|---|---|
-| `1_tabela_unica/` | `quadro_servidores_2023_2025.csv` | um vínculo por ano (retrato de dezembro) | Tabela larga: colunas com prefixos `SRV-` (pessoa), `CAR-` (cargo, carreira e nível), `UNI-` (unidade e secretaria), `DIS-` (distrito de residência) e `QDR-` (fatos do retrato: ano, remuneração, dias de afastamento, liderança, situação). |
-| `2_auxiliar/` | `censo_distritos.csv` | ano x distrito x sexo, com uma coluna por raça/cor | Formato largo; o código do distrito está escrito de forma diferente da tabela principal. |
+| `1_tabela_unica/` | `quadro_servidores_2023_2025.csv` | um vínculo por ano (retrato de dezembro) | Tabela larga (separador `;`, UTF-8) com prefixos `SRV-` (pessoa: gênero, raça/cor, ano de nascimento, deficiência declarada), `CAR-` (cargo e nível), `UNI-` (unidade, secretaria e distrito de trabalho), `DIS-` (distrito de residência) e `QDR-` (fatos do vínculo no ano: matrícula, datas de ingresso e fim, situação em 31/12, remuneração bruta de dezembro, liderança, dias no quadro, dias de afastamento por saúde e de licença parental). |
+| `2_auxiliar/` | `censo_distritos.csv` | ano x distrito x sexo, com uma coluna por raça/cor e uma coluna `Total` | Formato largo; o distrito vem como número (a tabela principal usa `D01`-`D14`); o censo usa sexo Feminino/Masculino, e o quadro usa gênero Mulher/Homem. |
 | raiz | `LEIA-ME.md` | - | Dicionário de colunas, separador e codificação. Leia antes de importar. |
 
-Uma pessoa (`SRV-`) pode ter mais de um vínculo (matrícula). Decida em cada medida se você conta pessoas ou vínculos.
+Uma pessoa (`SRV-id_servidor`) pode ter dois vínculos simultâneos (`QDR-matricula` com sufixo A e B). Decida em cada medida se você conta pessoas ou vínculos. A remuneração é apenas a folha de dezembro: vínculos encerrados no ano ficam sem valor de propósito.
 
 ## 3. Cronograma de 3 horas
 
@@ -44,33 +44,35 @@ Crie uma consulta de origem `stg_quadro` (sem carregar) e, a partir dela, as dem
 5. **Booleanos.** Converta as variações de sim e não (texto, letra, número) em verdadeiro/falso com uma coluna condicional.
 6. **Duplicatas.** Selecione todas as colunas e use *Remover Duplicatas*. Anote quantas linhas havia antes e depois.
 7. **Normalizar a tabela larga por prefixo.** Para cada dimensão, crie uma referência de `stg_quadro`, mantenha apenas a chave e as colunas do prefixo e remova duplicatas pela chave:
-   - `dim_servidor` - colunas `SRV-` (chave: id do servidor).
-   - `dim_cargo` - colunas `CAR-` (chave: código do cargo/nível).
-   - `dim_unidade` - colunas `UNI-` (chave: código da unidade; secretaria vira atributo).
-   - `dim_distrito` - colunas `DIS-` (chave: código do distrito).
-   - `fato_quadro` - colunas `QDR-` mais as chaves estrangeiras (servidor, cargo, unidade, distrito, raça/cor) e a matrícula.
+   - `dim_servidor` - colunas `SRV-` (chave: `SRV-id_servidor`; inclui `raca_cor` e `genero`).
+   - `dim_cargo` - colunas `CAR-` (chave composta `CAR-codigo_cargo` + `CAR-nivel`; crie uma chave de texto como `C003-N2`).
+   - `dim_unidade` - colunas `UNI-` (chave: `UNI-codigo_unidade`; secretaria e distrito de trabalho viram atributos).
+   - `dim_distrito` - colunas `DIS-` (chave: `DIS-codigo_distrito`, formato `D01`-`D14`).
+   - `fato_quadro` - colunas `QDR-` (grão: `QDR-matricula` + `QDR-ano`) mais as chaves estrangeiras de servidor, cargo, unidade e distrito, e uma coluna `data_referencia` = 31/12 de `QDR-ano`.
    Confira que cada chave é única na dimensão (*Agrupar Por* com contagem).
-8. **Despivotar o censo.** Em `stg_censo`, selecione ano, distrito e sexo e use *Transformar > Despivotar Outras Colunas*. Renomeie para `raca_cor` e `habitantes`. Normalize o código do distrito para o mesmo formato de `dim_distrito`. Resultado: `fato_censo`.
-9. **Dimensão compartilhada de raça/cor.** Crie `dim_raca_cor` a partir dos valores distintos de raça/cor do quadro e do censo combinados (*Acrescentar* e *Remover Duplicatas*), com os rótulos padronizados. Inclua a categoria de não declarado.
-10. **Calendário.** Crie `dim_calendario` em DAX (`CALENDAR` de 01/01/2023 a 31/12/2025) ou em Power Query, com ano, mês e data.
+8. **Despivotar o censo.** Em `stg_censo`, remova a coluna `Total` (ela não é uma raça/cor; use-a só para conferir a soma), selecione ano, distrito e sexo e use *Transformar > Despivotar Outras Colunas*. Renomeie para `raca_cor` e `habitantes`. Converta o distrito numérico para o formato `D01`-`D14` (`"D" & Text.PadStart(Text.From([distrito]), 2, "0")`) e crie `data_referencia` = 31/12 de `ano`. Resultado: `fato_censo`.
+9. **Dimensão compartilhada de raça/cor.** Crie `dim_raca_cor` a partir dos valores distintos de raça/cor do quadro e do censo combinados (*Acrescentar* e *Remover Duplicatas*), com os rótulos padronizados. Inclua `Nao declarada` (existe só no quadro) e uma coluna `grupo` (Negra = Preta + Parda).
+10. **Calendário.** Crie `dim_calendario` em DAX ou Power Query, de 01/01/2010 a 31/12/2025 (cobre as datas de ingresso), com data, ano e mês.
 
 Antes de fechar, desative o carregamento das consultas `stg_*`.
 
 ## 5. Modelo alvo (1:20-1:50)
 
 ```
-                 dim_calendario
-                       |
-dim_servidor ---+      |      +--- dim_unidade
-                |      |      |
-dim_cargo ------+-- fato_quadro --+--- dim_distrito ---+
-                       |                                |
-                 dim_raca_cor ---------------------- fato_censo
+dim_raca_cor --> dim_servidor --+
+      |                         |
+      |       dim_cargo ------> fato_quadro <------ dim_unidade
+      |                         ^        ^
+      |                         |        |
+      |       dim_distrito -----+        +------ dim_calendario
+      |            |                                  |
+      +--------> fato_censo <-------------------------+
 ```
 
 * Todos os relacionamentos são 1:N, da dimensão para o fato, com filtro em direção única.
-* `dim_distrito` e `dim_raca_cor` filtram os dois fatos; é isso que permite comparar quadro e população.
-* `fato_quadro` relaciona-se com `dim_calendario` pela data do retrato (31/12 de cada ano) ou pelo ano; `fato_censo` pelo ano. Escolha uma regra e documente.
+* `dim_distrito` (residência) e `dim_raca_cor` filtram os dois fatos; é isso que permite comparar quadro e população. `dim_raca_cor` chega ao quadro via `dim_servidor` (floco de neve) ou por uma chave em `fato_quadro`; escolha e documente.
+* `fato_quadro[data_referencia]` e `fato_censo[data_referencia]` (31/12 de cada ano) relacionam-se com `dim_calendario[Data]`.
+* Gênero (Mulher/Homem) e sexo do censo (Feminino/Masculino) não têm dimensão compartilhada: compare-os de forma explícita.
 * Marque `dim_calendario` como tabela de datas. Oculte chaves estrangeiras no modo relatório.
 
 ## 6. Medidas DAX (1:50-2:30)
@@ -79,23 +81,23 @@ Crie uma tabela vazia `_Medidas` para organizá-las. Valide cada medida em uma m
 
 | # | Medida | Definição |
 |---|---|---|
-| 1 | Servidores ativos | Pessoas distintas com situação ativa no retrato (`DISTINCTCOUNT` do id do servidor). |
-| 2 | Vínculos ativos | Linhas (matrículas) ativas no retrato. |
-| 3 | % Mulheres | Servidores ativos mulheres / Servidores ativos (`DIVIDE`). |
-| 4 | % Pessoas negras | Servidores ativos pretos e pardos / Servidores ativos, explicitando como entram os não declarados. |
-| 5 | Remuneração total | Soma da remuneração bruta do retrato. |
-| 6 | Remuneração mediana | Mediana da remuneração bruta por vínculo (`MEDIAN`). |
-| 7 | Gap salarial de gênero | (Mediana dos homens - mediana das mulheres) / mediana dos homens. |
-| 8 | % Liderança | Vínculos com função de liderança / Vínculos ativos. |
-| 9 | % Mulheres na liderança | Mulheres em liderança / total de pessoas em liderança. |
-| 10 | Admissões | Vínculos com data de ingresso dentro do ano do contexto. |
-| 11 | Desligamentos | Vínculos com data de fim dentro do ano do contexto. |
-| 12 | Rotatividade | ((Admissões + Desligamentos) / 2) / Vínculos ativos médios. |
-| 13 | Absenteísmo | Dias de afastamento / dias de exposição no ano. |
-| 14 | População | Soma de habitantes em `fato_censo`. |
-| 15 | Índice de representação | Participação do grupo no quadro / participação do mesmo grupo na população (1 = proporcional). |
-| 16 | Variação anual | Variação de uma medida em relação ao ano anterior (`CALCULATE` com `SAMEPERIODLASTYEAR` ou filtro de ano - 1). |
-| 17 | Supressão n<10 | Versão protegida das medidas de proporção: retorna `BLANK()` quando o grupo tem menos de 10 pessoas. |
+| 1 | Vinculos ativos | Linhas de `fato_quadro` com situação Ativo em 31/12 do ano no contexto. |
+| 2 | Servidores ativos | Pessoas distintas (`DISTINCTCOUNT` de `SRV-id_servidor`) com ao menos um vínculo ativo em 31/12. |
+| 3 | % mulheres | Pessoas ativas com gênero Mulher / Servidores ativos (`DIVIDE`). |
+| 4 | % pessoas negras | Pessoas ativas pretas ou pardas / Servidores ativos; `Nao declarada` fica no denominador (declare isso). |
+| 5 | Remuneracao total | Soma da remuneração bruta de dezembro dos vínculos ativos. |
+| 6 | Remuneracao mediana | Mediana da remuneração bruta de dezembro dos vínculos ativos (`MEDIAN`). |
+| 7 | Gap salarial de genero | 1 - (mediana das mulheres / mediana dos homens), sobre vínculos ativos. |
+| 8 | % lideranca | Vínculos ativos com função de liderança / Vinculos ativos. |
+| 9 | % mulheres na lideranca | Vínculos ativos de liderança ocupados por mulheres / todos os vínculos ativos de liderança. |
+| 10 | Admissoes | Linhas cuja data de ingresso cai no ano da linha. |
+| 11 | Desligamentos | Linhas cuja data de fim cai no ano da linha (situação Desligado). |
+| 12 | Rotatividade | Desligamentos / média entre vínculos ativos no início do ano (ingresso antes de 1/1) e Vinculos ativos em 31/12. |
+| 13 | Absenteismo | Soma dos dias de afastamento por saúde / soma dos dias no quadro, no ano. Licença parental não entra. Use casas decimais suficientes. |
+| 14 | Populacao | Soma de `habitantes` em `fato_censo`. |
+| 15 | Indice de representacao | Participação do grupo de raça/cor entre pessoas ativas com raça declarada / participação do grupo na população, no mesmo ano (e distrito, se filtrado). 1 = paridade. |
+| 16 | Variacao YoY (servidores ativos) | Servidores ativos no ano / Servidores ativos no ano anterior - 1; em branco no primeiro ano. |
+| 17 | Supressao n<10 | Versões protegidas das medidas de proporção (ex.: `% pessoas negras (protegido)`) que retornam `BLANK()` quando o denominador tem menos de 10 pessoas. |
 
 Conferência rápida: o total de *Servidores ativos* deve ser menor ou igual ao de *Vínculos ativos*; as proporções somam 100% quando abertas por todas as categorias.
 

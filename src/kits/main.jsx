@@ -59,20 +59,20 @@ const projects = {
     ],
     sources: [
       { icon: 'people', title: 'Quadro de servidores (tabela única)', files: 'CSV', paths: ['1_tabela_unica/quadro_servidores_2023_2025.csv'], grain: 'vínculo por ano, retrato de 31 de dezembro', mess: 'Tabela larga com prefixos SRV-, CAR-, UNI-, DIS- e QDR-; texto sem padrão, datas em vários formatos, moeda como texto, booleanos mistos e linhas duplicadas.' },
-      { icon: 'map', title: 'Censo por distrito (auxiliar)', files: 'CSV', paths: ['2_auxiliar/censo_distritos.csv'], grain: 'ano, distrito e sexo, com uma coluna por raça/cor', mess: 'Formato largo que exige despivotar; código de distrito em formato diferente da tabela principal.' },
+      { icon: 'map', title: 'Censo por distrito (auxiliar)', files: 'CSV', paths: ['2_auxiliar/censo_distritos.csv'], grain: 'ano, distrito e sexo, com uma coluna por raça/cor e um Total', mess: 'Formato largo que exige despivotar; distrito numérico em vez de D01-D14; sexo do censo com vocabulário diferente do gênero do quadro.' },
     ],
     model: {
       dimensions: ['dim_calendario', 'dim_servidor', 'dim_cargo', 'dim_unidade', 'dim_distrito', 'dim_raca_cor'],
       facts: ['fato_quadro', 'fato_censo'],
-      grain: 'fato_quadro tem uma linha por vínculo e ano; uma pessoa pode ter mais de um vínculo. fato_censo tem uma linha por ano, distrito, sexo e raça/cor.',
-      relation: 'Relacionamentos 1:N da dimensão para o fato, em direção única. Distrito e raça/cor são dimensões compartilhadas que permitem comparar quadro e população.',
+      grain: 'fato_quadro tem uma linha por vínculo e ano (matrícula + ano); uma pessoa pode ter dois vínculos. fato_censo tem uma linha por ano, distrito, sexo e raça/cor.',
+      relation: 'Relacionamentos 1:N da dimensão para o fato, em direção única, com data de referência em 31/12. Distrito de residência e raça/cor são compartilhados entre quadro e censo; dim_cargo usa chave composta cargo + nível.',
     },
     transformations: [
       ['01', 'Importe e inspecione', 'Use separador e codificação do LEIA-ME, confira o cabeçalho e anote o grão antes de transformar.'],
       ['02', 'Padronize texto e categorias', 'Apare espaços, unifique maiúsculas, acentos e sinônimos de categoria.'],
       ['03', 'Corrija tipos', 'Converta datas em vários formatos, moeda em texto e booleanos mistos com localidade pt-BR; trate datas invertidas.'],
       ['04', 'Remova duplicatas e normalize', 'Elimine linhas repetidas e separe a tabela larga em fatos e dimensões pelos prefixos de coluna.'],
-      ['05', 'Despivote o censo', 'Transforme as colunas de raça/cor em linhas e alinhe o código do distrito à dimensão.'],
+      ['05', 'Despivote o censo', 'Separe a coluna Total, transforme as colunas de raça/cor em linhas e converta o distrito para o formato D01-D14.'],
     ],
     chapters: [
       ['O espelho', 'O quadro se parece com a cidade? Participação por raça/cor e sexo no quadro e na população.', ['cartões com denominador', 'barras quadro x censo', 'índice de representação por distrito']],
