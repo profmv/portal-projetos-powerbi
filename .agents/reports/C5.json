@@ -1,0 +1,36 @@
+{
+  "protocol_version": "1.0",
+  "task_id": "C5",
+  "status": "done",
+  "metadata": {
+    "reported_at": "2026-12-12T11:40:48Z",
+    "model": "per manifest model.name",
+    "session_id": "session_01M5omcfV4FsvsmHUd4nMqAY",
+    "branch": "claude/hopeful-curie-wj034c-c5-sala-content",
+    "head_commit": "5bcac4d",
+    "tokens_used_estimate": 60000
+  },
+  "summary": "roteiro-aluno.md rewritten as a 3-hour final-project guide (9 sections: contexto, arquivos, cronograma 180 min, Power Query, modelo alvo, medidas, paginas, checklist, rubrica). projects['sala-situacao-fiscal'] in src/kits/main.jsx updated (stats, timeline, 2 sources, 6-table model, 5 transformations, 4 chapters, ethics, glossary, delivery, rubric=100). Names aligned with C2 espec JSON (commit 5664542). finalProject left unchanged (already consistent: 1+1 sources, 6 tables, ~15 measures, same 5 time blocks).",
+  "acceptance": [
+    { "id": "A1", "result": "pass", "evidence": "Schedule blocks 20+55+30+45+30 = 180 min (node parse of section 3); all required sections present as headings 1-9." },
+    { "id": "A2", "result": "pass", "evidence": "npx vite build --outDir <scratchpad>/xb exited 0 (built in 2.23s); docs/ untouched." },
+    { "id": "A3", "result": "pass", "evidence": "Rubric points 20,15,20,25,15,5 = 100 in both main.jsx and roteiro; grep found no row counts, duplicate counts or measure values." },
+    { "id": "A4", "result": "pass", "evidence": "Column names (MUN-/FUN-/EXE-/REC-), file paths, 6 table names, key names and measure names copied from espec-sala-situacao-fiscal.json; espec uses fato_populacao (manifest said populacao) - followed espec." }
+  ],
+  "outputs": [
+    { "path": "artifacts/fase-3/sala-situacao-fiscal/roteiro-aluno.md", "description": "Rewritten pt-BR 3-hour student guide." },
+    { "path": "src/kits/main.jsx", "description": "Edited only projects['sala-situacao-fiscal'] fields (eyebrow, intro, challenge, stats..rubric)." },
+    { "path": ".agents/reports/C5.json", "description": "This report." }
+  ],
+  "instructor_files": [],
+  "subagents": [],
+  "risks": [
+    "Story component heading in main.jsx is hard-coded 'Cinco capitulos para organizar o relatorio' while the sala kit now has 4 chapters (outside the project object; not edited per manifest)."
+  ],
+  "pending": [
+    "Manager: change Story heading to use project.chapters.length or neutral text (e.g. 'Capitulos para organizar o relatorio').",
+    "Manager: rebuild docs/ so the downloadable roteiro-aluno.md and kit page reflect the new content."
+  ],
+  "handoff": null,
+  "needs_user": []
+}
