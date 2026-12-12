@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Child session status report",
+  "type": "object",
+  "required": ["protocol_version", "task_id", "status", "metadata", "summary", "acceptance", "outputs", "pending", "needs_user"],
+  "properties": {
+    "protocol_version": { "type": "string" },
+    "task_id": { "type": "string", "pattern": "^C\\d+$" },
+    "status": { "enum": ["done", "partial", "paused", "blocked", "failed"] },
+    "metadata": {
+      "type": "object",
+      "required": ["reported_at", "model", "session_id", "branch", "head_commit"],
+      "properties": { "reported_at": { "type": "string" }, "model": { "type": "string" }, "session_id": { "type": "string" }, "branch": { "type": "string" }, "head_commit": { "type": "string" } }
+    },
+    "summary": { "type": "string", "minLength": 10 },
+    "acceptance": { "type": "array", "items": { "type": "object", "required": ["id", "result", "evidence"], "properties": { "result": { "enum": ["pass", "fail", "not-run"] } } } },
+    "outputs": { "type": "array", "items": { "type": "object", "required": ["path", "description"] } },
+    "instructor_files": { "type": "array", "items": { "type": "object", "required": ["target_path", "delivered_via"] } },
+    "subagents": { "type": "array", "items": { "type": "object", "required": ["role", "model", "task", "outcome"] } },
+    "risks": { "type": "array" },
+    "pending": { "type": "array" },
+    "handoff": { "type": ["string", "null"] },
+    "needs_user": { "type": "array" }
+  }
+}

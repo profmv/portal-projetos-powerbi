@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Child session task manifest",
+  "type": "object",
+  "required": ["protocol_version", "id", "wave", "objective", "metadata", "manager", "model", "persona", "branch", "budget", "inputs", "outputs", "constraints", "workflow", "acceptance_criteria", "subagent_raci", "depends_on"],
+  "properties": {
+    "protocol_version": { "type": "string", "pattern": "^\\d+\\.\\d+$" },
+    "id": { "type": "string", "pattern": "^C\\d+$" },
+    "wave": { "type": "integer" },
+    "objective": { "type": "string", "minLength": 20 },
+    "metadata": {
+      "type": "object",
+      "required": ["created_at", "created_by", "rationale"],
+      "properties": { "created_at": { "type": "string" }, "created_by": { "type": "string" }, "rationale": { "type": "string", "minLength": 20 } }
+    },
+    "manager": { "type": "object", "required": ["session_id", "branch"] },
+    "model": {
+      "type": "object",
+      "required": ["name", "effort", "justification"],
+      "properties": { "name": { "enum": ["opus", "sonnet", "haiku"] }, "effort": { "enum": ["low", "medium", "high", "xhigh", "max"] }, "justification": { "type": "string" } }
+    },
+    "persona": { "type": "object", "required": ["name", "role", "stance"] },
+    "branch": { "type": "object", "required": ["base", "work"] },
+    "budget": { "type": "object", "required": ["context_tokens", "max_concurrent_subagents"] },
+    "inputs": { "type": "array", "minItems": 1 },
+    "outputs": { "type": "array", "minItems": 1 },
+    "constraints": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "workflow": { "type": "array", "minItems": 1 },
+    "acceptance_criteria": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["id", "criterion", "verify"] } },
+    "subagent_raci": { "type": "array", "items": { "type": "object", "required": ["activity", "R", "A", "C", "I"] } },
+    "depends_on": { "type": "array", "items": { "type": "string" } }
+  }
+}

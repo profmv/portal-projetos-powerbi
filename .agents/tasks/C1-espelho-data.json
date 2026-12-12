@@ -1,0 +1,64 @@
+{
+  "protocol_version": "1.0",
+  "id": "C1",
+  "wave": 1,
+  "objective": "Build the simplified student dataset for the Espelho da Cidade kit: one wide, deliberately dirty CSV (Moinhos de Ouro pattern) plus one small auxiliary census file and a LEIA-ME, derived from the existing v1 ZIP, solvable by students in 3 hours with Power Query normalization into an 8-table star schema and ~15 DAX measures.",
+  "metadata": {
+    "created_at": "2026-12-12T11:35:00-03:00",
+    "created_by": "manager session_01M5omcfe3FtKcLVnfAu4u8J",
+    "rationale": "The current kit ships 13 files + 132 monthly payroll CSVs and needs 8 lessons. It is the class final project and must fit 3 hours while keeping normalization, sanitization and DAX practice. Data work is independent from the Fiscal kit and from UI work, so it runs in parallel."
+  },
+  "manager": { "session_id": "session_01M5omcfe3FtKcLVnfAu4u8J", "branch": "claude/hopeful-curie-wj034c" },
+  "model": { "name": "opus", "effort": "high", "justification": "Data design with grain traps, realistic distributions and answer-key verification needs judgment and careful reasoning; errors propagate to the student guide and kit page." },
+  "persona": { "name": "Dataset Engineer (public HR)", "role": "Designs teaching datasets for Power BI: realistic, reproducible, dirty in controlled ways, keys never corrupted.", "stance": "Every dirty-data injection must be documented and reversible by a documented Power Query step; every answer-key number must be recomputed from the cleaned data." },
+  "branch": { "base": "claude/hopeful-curie-wj034c", "work": "claude/hopeful-curie-wj034c-c1-espelho-data" },
+  "budget": { "context_tokens": 250000, "max_concurrent_subagents": 6 },
+  "inputs": [
+    { "path": "artifacts/fase-2/saidas/base-v1-espelho-da-cidade.zip", "note": "Current dataset (tracked). Extract to the scratchpad. Contents: cadastro_servidores.xlsx sheets Pessoas(14500: id_servidor, ano_nascimento, genero, deficiencia_declarada), Vinculos(14822: matricula, id_servidor, tipo_vinculo, data_ingresso, data_fim, lotacao 'C001 / S05 / U0503', nivel, codigo_distrito_residencia), Declaracoes(16130, raca_cor by vigencia); folha/folha_AAAA_MM.csv ~10k rows/month 2015-2025, 3 header families (vencimento_base, gratificacao, horas_extras, parcela_comissionada); estrutura_organizacional.xlsx Unidades(69); tabela_carreiras.xlsx Grade (2-row header); afastamentos.xlsx(4309); movimentacoes.csv; concursos.csv(115); censo_distritos.csv (ano, distrito, sexo, raca_cor, faixa_etaria, faixa_renda, habitantes)." },
+    { "path": "src/kits/main.jsx", "note": "Read-only. Kit narrative (Porto das Acacias, Conselho Municipal de Equidade) to keep the dataset coherent with the story." },
+    { "path": "artifacts/fase-3/espelho-da-cidade/roteiro-aluno.md", "note": "Read-only. Current student guide, for vocabulary." },
+    { "repo": "profmv/kit-moinhos-de-ouro", "note": "Optional reference (attach with add_repo, read-only). Pattern: 1 wide CSV, entity prefixes (PED-, CLI-...), 10-table star schema, 18 measures with answer key." }
+  ],
+  "outputs": [
+    { "path": "artifacts/fase-2/saidas/base-v1-espelho-da-cidade.zip", "action": "replace", "content": "1_tabela_unica/quadro_servidores_2023_2025.csv (wide, dirty), 2_auxiliar/censo_distritos.csv (wide by raca_cor), LEIA-ME.md (pt-BR: context, files, column dictionary, what students must do; do NOT list the injected defects one by one)" },
+    { "path": "artifacts/fase-2/saidas/espec-espelho-da-cidade.json", "action": "create", "content": "Public-safe spec for the wave-2 writer: columns with prefix/type/meaning, row counts, target model (tables, keys, grain), measure names + plain-language definitions (NO values), categories of dirtiness (no counts/locations)." },
+    { "path": "artifacts/fase-2/gerar_espelho_v2.py", "action": "create, gitignored, deliver via send_message", "content": "Seeded generator reading the extracted v1 data." },
+    { "path": "artifacts/fase-3/espelho-da-cidade/guia-docente.md", "action": "create, gitignored, deliver via send_message", "content": "Answer key: injected-defect list with counts, expected cleaned row counts per table, expected value of every measure for named filter contexts (e.g. 2025 total, by gender, by distrito), suggested Power Query steps and DAX code." },
+    { "path": ".agents/reports/C1.json", "action": "create" }
+  ],
+  "constraints": [
+    "Grain of the wide CSV: vinculo x year, December snapshot 2023, 2024, 2025 (~30k rows; acceptable 25k-40k). Admissions/exits derivable from data_ingresso/data_fim.",
+    "Column prefixes: SRV- (servidor/person), CAR- (cargo/carreira/nivel), UNI- (unidade/secretaria), DIS- (distrito de residencia), QDR- (snapshot facts: ano, remuneracao_bruta annualized or December, dias_afastamento no ano, funcao_lideranca flag, situacao). Keep 30-45 columns total; drop payroll rubric detail, concursos, ouvidoria, clima, movimentacoes.",
+    "Auxiliary censo_distritos.csv: one row per ano x distrito x sexo, one column per raca_cor (forces Unpivot). Same distrito codes as DIS- columns but with a different code format in one of the two files (e.g. 'D03' vs '3') so students must normalize the key.",
+    "Dirty data like Moinhos: leading/trailing spaces, mixed case, accents dropped in part of the rows; 3-5 date formats; money as 'R$ 1.234,56' in a share of rows; mixed booleans Sim/Nao/S/N/1/0/true; category synonyms (e.g. 'Efetivo'/'Estatutario'); ~50 exact duplicate rows; ~0.3% inverted dates (data_fim before data_ingresso); some '%' or unit text in numeric columns where meaningful. NEVER corrupt key columns (matricula, id_servidor, codigo de unidade, distrito code within the main file).",
+    "Model target (8 tables): fato_quadro, dim_servidor, dim_cargo, dim_unidade, dim_distrito, dim_raca_cor (shared with censo), fato_censo, dim_calendario.",
+    "Measures (~15): servidores ativos (distinct people), vinculos ativos, % mulheres, % pessoas negras (preta+parda), remuneracao total, remuneracao mediana, gap salarial de genero, % lideranca e % mulheres na lideranca, admissoes, desligamentos, rotatividade, absenteismo (dias afastamento / dias exposicao), populacao, indice de representacao (share in quadro / share in populacao), variacao YoY, supressao n<10 (BLANK when n<10).",
+    "Keep LGPD posture: no names, no CPF; ano_nascimento instead of birth date; deficiencia_declarada preserved as a declared attribute.",
+    "Seeded and reproducible (fixed seed). Python with pandas/openpyxl is available; install nothing else unless required.",
+    "Do not commit the generator, the guia-docente or verification notes (gitignored, repo is public). Deliver them via send_message per .agents/PROTOCOL.md.",
+    "Do not touch src/, README.md, templates/ or the Fiscal kit files."
+  ],
+  "workflow": [
+    { "step": 1, "do": "Extract v1 ZIP to scratchpad; profile the sheets/CSVs needed (subagent haiku for counts)." },
+    { "step": 2, "do": "Build the clean snapshot table (vinculo x year) joining person, vinculo, raca_cor by vigencia at Dec 31, unidade hierarchy, carreira/nivel, December payroll (annualize or keep December - decide and document), afastamento days per year, leadership flag (parcela_comissionada > 0 or nivel/funcao)." },
+    { "step": 3, "do": "Write censo wide file." },
+    { "step": 4, "do": "Inject documented defects with the seed; write the dirty CSV (UTF-8, ';' or ',' separator - choose and document in LEIA-ME)." },
+    { "step": 5, "do": "Write a reference cleaner in pandas that reverses every defect; assert cleaned == clean snapshot on keys and values; compute all measures for the answer key." },
+    { "step": 6, "do": "Write LEIA-ME.md, espec JSON, guia-docente.md; zip; run acceptance checks; report and deliver instructor files." }
+  ],
+  "acceptance_criteria": [
+    { "id": "A1", "criterion": "ZIP contains exactly 1_tabela_unica/<csv>, 2_auxiliar/censo_distritos.csv, LEIA-ME.md; total size < 8 MB.", "verify": "unzip -l output" },
+    { "id": "A2", "criterion": "Main CSV has 25k-40k rows, 30-45 columns, every column prefixed SRV-/CAR-/UNI-/DIS-/QDR-.", "verify": "pandas read + assertion script" },
+    { "id": "A3", "criterion": "Reference cleaner reproduces the clean snapshot exactly (keys intact, 0 orphan keys after cleaning, duplicates removed = injected count).", "verify": "assertion script exit 0" },
+    { "id": "A4", "criterion": "Every listed measure has a value in guia-docente for at least: total 2025, by gender 2025, by year.", "verify": "guia-docente table present" },
+    { "id": "A5", "criterion": "Generator is deterministic: two runs produce byte-identical ZIP members.", "verify": "sha256 of CSV across two runs" },
+    { "id": "A6", "criterion": "Files UTF-8 without BOM; no emojis; LEIA-ME in pt-BR.", "verify": "head -c3 check + grep" }
+  ],
+  "subagent_raci": [
+    { "activity": "Profiling raw files (counts, distinct values)", "R": "subagent haiku", "A": "C1 child", "C": "-", "I": "manager" },
+    { "activity": "Snapshot design and defect injection", "R": "C1 child", "A": "C1 child", "C": "subagent opus (adversarial review of grain/keys)", "I": "manager" },
+    { "activity": "Reference cleaner and answer key verification", "R": "subagent sonnet", "A": "C1 child", "C": "-", "I": "manager" },
+    { "activity": "LEIA-ME pt-BR writing", "R": "subagent sonnet", "A": "C1 child", "C": "-", "I": "manager" }
+  ],
+  "depends_on": []
+}

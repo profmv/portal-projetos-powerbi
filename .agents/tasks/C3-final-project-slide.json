@@ -1,0 +1,60 @@
+{
+  "protocol_version": "1.0",
+  "id": "C3",
+  "wave": 1,
+  "objective": "Add a 16:9 'Projeto final' context slide to both public-sector kit pages (Espelho da Cidade, Sala de Situacao Fiscal): a data-driven React component with fullscreen view, plus a 1920x1080 PNG per kit rendered with Playwright and offered as a download, telling students this is the course final project, what is expected in 3 hours, and that it is their chance to practice everything from the course.",
+  "metadata": {
+    "created_at": "2026-12-12T11:35:00-03:00",
+    "created_by": "manager session_01M5omcfe3FtKcLVnfAu4u8J",
+    "rationale": "User asked for a slide giving students context about the final project. UI work does not depend on the new datasets except for table/measure counts, which are fixed by the plan (Espelho 8 tables ~15 measures; Fiscal 6-7 tables ~15 measures), so it runs in parallel with C1/C2."
+  },
+  "manager": { "session_id": "session_01M5omcfe3FtKcLVnfAu4u8J", "branch": "claude/hopeful-curie-wj034c" },
+  "model": { "name": "sonnet", "effort": "high", "justification": "Well-specified front-end component and copywriting inside an existing design system; no architectural decision. High effort for visual polish and accessibility." },
+  "persona": { "name": "Front-end Developer + Instructional Designer", "role": "Builds accessible React UI matching the existing kit design system and writes concise pt-BR student copy.", "stance": "Reuse existing CSS tokens and patterns; one component, data in the project object; readable at projector distance." },
+  "branch": { "base": "claude/hopeful-curie-wj034c", "work": "claude/hopeful-curie-wj034c-c3-slide" },
+  "budget": { "context_tokens": 250000, "max_concurrent_subagents": 6 },
+  "inputs": [
+    { "path": "src/kits/main.jsx", "note": "Kit page (projects object, sections Hero/Mission/Sources/Model/Story/EthicsGlossary/Delivery)." },
+    { "path": "src/kits/styles.css", "note": "Design tokens, variants 'civic' and 'fiscal'." },
+    { "path": "src/main.jsx", "note": "Portal; shows the 10 projects and course skills context." },
+    { "path": "README.md", "note": "Course/portal description." },
+    { "path": "tools/generate_templates.py", "note": "Existing 1920x1080 image generator (style reference only)." }
+  ],
+  "outputs": [
+    { "path": "src/kits/main.jsx", "action": "edit", "content": "Add `finalProject` data to both project objects and a <FinalProjectSlide> section (id 'projeto-final') placed right after the Hero, plus nav link 'Projeto final'. Keep edits to these additions so wave-2 edits to other fields merge cleanly." },
+    { "path": "src/kits/styles.css", "action": "edit", "content": "Slide styles appended in a clearly delimited block." },
+    { "path": "tools/render_slides.mjs", "action": "create", "content": "Playwright script: starts or targets the vite dev server, opens each kit page with ?slide=1 (or a dedicated render mode), screenshots the slide element at 1920x1080 to assets/slides/<slug>-projeto-final-1920x1080.png. Documented header (objective, usage, outputs)." },
+    { "path": "assets/slides/espelho-da-cidade-projeto-final-1920x1080.png", "action": "create" },
+    { "path": "assets/slides/sala-situacao-fiscal-projeto-final-1920x1080.png", "action": "create" },
+    { "path": ".agents/reports/C3.json", "action": "create" }
+  ],
+  "constraints": [
+    "Slide copy in pt-BR, no emojis. Title like 'Projeto final do curso'. Must state: this is the final project; 3 hours; it reuses everything from the course (Power Query: importar, limpar, padronizar texto/datas/moeda, remover duplicatas, despivotar, normalizar uma tabela larga em modelo estrela; modelagem: fatos, dimensoes, relacionamentos 1:N, calendario; DAX: medidas basicas, CALCULATE, DIVIDE, inteligencia de tempo, medidas de proporcao; visualizacao e narrativa); what is delivered (.pbix + short synthesis/presentation); a 3-hour timeline (e.g. 0:00-0:20 entender o caso e os dados; 0:20-1:20 Power Query; 1:20-1:50 modelo; 1:50-2:30 DAX; 2:30-3:00 painel e conclusoes - tune per kit) and a one-line case question per kit.",
+    "Per-kit numbers to show: Espelho = 1 tabela larga + 1 auxiliar -> 8 tabelas, ~15 medidas, anos 2023-2025. Fiscal = 1 tabela larga + 1 auxiliar -> 6 tabelas, ~15 medidas, 96 municipios, 2023-2025. Keep them in `finalProject` data so the manager can adjust after C1/C2 report.",
+    "Fullscreen button (Fullscreen API on the slide element, with Esc exit and accessible label) and 'Baixar slide (PNG)' link to `${BASE}assets/slides/<slug>-projeto-final-1920x1080.png` (assets/ is copied to the build by vite.config.js).",
+    "Slide keeps 16:9 aspect ratio responsively (aspect-ratio CSS), legible on mobile (scales typography with container query units or clamp).",
+    "Accessibility: semantic headings, sufficient contrast (WCAG AA), works with keyboard; respects prefers-reduced-motion.",
+    "Do NOT run `npm run build` (wipes docs/). Use `npx vite` dev server (base path /portal-projetos-powerbi/) for screenshots. Playwright is preinstalled (require('playwright')); do not install browsers.",
+    "Do not edit stats, sources, model, transformations, chapters, rubric or other existing fields (wave 2 owns them). Do not touch artifacts/, vite.config.js, README.md."
+  ],
+  "workflow": [
+    { "step": 1, "do": "Read main.jsx and styles.css; identify tokens per variant." },
+    { "step": 2, "do": "Write finalProject data for both kits and the component + nav link + CSS." },
+    { "step": 3, "do": "Write tools/render_slides.mjs; run vite dev server; render both PNGs; also take 1280px and 390px page screenshots for self-review (scratchpad, not committed)." },
+    { "step": 4, "do": "Self-review screenshots (subagent sonnet reviewer for legibility/contrast), fix issues, commit, report." }
+  ],
+  "acceptance_criteria": [
+    { "id": "A1", "criterion": "Both kit pages render the slide section without console errors in the dev server.", "verify": "Playwright page.on('console') capture = 0 errors" },
+    { "id": "A2", "criterion": "Both PNGs exist at exactly 1920x1080.", "verify": "python PIL or file command" },
+    { "id": "A3", "criterion": "Fullscreen button and PNG download link present and keyboard-focusable.", "verify": "Playwright locator checks" },
+    { "id": "A4", "criterion": "Slide text is pt-BR, no emojis, mentions 3 horas, projeto final, Power Query, modelagem, DAX.", "verify": "grep on main.jsx finalProject blocks" },
+    { "id": "A5", "criterion": "No changes outside outputs list.", "verify": "git diff --stat against base" }
+  ],
+  "subagent_raci": [
+    { "activity": "Component + CSS implementation", "R": "C3 child", "A": "C3 child", "C": "-", "I": "manager" },
+    { "activity": "pt-BR copy drafting per kit", "R": "subagent sonnet", "A": "C3 child", "C": "-", "I": "manager" },
+    { "activity": "Visual/accessibility review of screenshots", "R": "subagent sonnet", "A": "C3 child", "C": "-", "I": "manager" },
+    { "activity": "PNG dimension and console-error checks", "R": "subagent haiku", "A": "C3 child", "C": "-", "I": "manager" }
+  ],
+  "depends_on": []
+}

@@ -1,0 +1,66 @@
+{
+  "protocol_version": "1.0",
+  "id": "C2",
+  "wave": 1,
+  "objective": "Build the simplified student dataset for the Sala de Situacao Fiscal kit: one wide, deliberately dirty CSV (Moinhos de Ouro pattern) with a deliberate grain trap, plus one small auxiliary population file and a LEIA-ME, derived from the existing v1 ZIP, solvable by students in 3 hours with Power Query normalization into a 6-table star schema and ~15 DAX measures.",
+  "metadata": {
+    "created_at": "2026-12-12T11:35:00-03:00",
+    "created_by": "manager session_01M5omcfe3FtKcLVnfAu4u8J",
+    "rationale": "The current kit ships ~200 files (revenue, budget, procurement, works, pension) and needs 8 lessons. It is the class final project and must fit 3 hours while keeping normalization, sanitization and DAX practice. Independent from the Espelho kit and UI work, so it runs in parallel."
+  },
+  "manager": { "session_id": "session_01M5omcfe3FtKcLVnfAu4u8J", "branch": "claude/hopeful-curie-wj034c" },
+  "model": { "name": "opus", "effort": "high", "justification": "Requires judgment on how to derive monthly municipal series with plausible seasonality from annual totals, a grain trap that is teachable but fair, and an exact answer key." },
+  "persona": { "name": "Dataset Engineer (public finance)", "role": "Designs fiscal teaching datasets for Power BI: realistic, reproducible, dirty in controlled ways, keys never corrupted.", "stance": "Accounting identities must hold in the clean data (totals = sum of parts); every defect must be reversible by a documented Power Query step; every answer-key number recomputed from cleaned data." },
+  "branch": { "base": "claude/hopeful-curie-wj034c", "work": "claude/hopeful-curie-wj034c-c2-fiscal-data" },
+  "budget": { "context_tokens": 250000, "max_concurrent_subagents": 6 },
+  "inputs": [
+    { "path": "artifacts/fase-2/saidas/base-v1-sala-situacao-fiscal.zip", "note": "Current dataset (tracked). Extract to the scratchpad. Key contents: cadastro_municipios.xlsx sheet Municipios(96 rows: codigo, nome, pop_2013..pop_2025, regiao, capital, inicio_consorcio), Entes(102); contas_municipais/contas_AAAA.csv: 96 municipios x 11 accounts (R, R.1 propria, R.1.1 impostos locais, R.1.2 outras, R.2 transferencias, R.2.1 de Serra Dourada, R.2.2 demais, R.3 demais receitas, D, D.1 servicos, D.2 investimento), annual, status 'Entregue' 2023-2025; despesa/execucao_AAAA.csv (state, by dotacao, monthly autorizado/empenhado/liquidado/pago); transferencias.xlsx wide monthly; deflator.csv." },
+    { "path": "src/kits/main.jsx", "note": "Read-only. Kit narrative (Serra Dourada, 96 municipios, Porto das Acacias) for coherence." },
+    { "path": "artifacts/fase-3/sala-situacao-fiscal/roteiro-aluno.md", "note": "Read-only. Current student guide, for vocabulary." },
+    { "repo": "profmv/kit-moinhos-de-ouro", "note": "Optional reference (attach with add_repo, read-only). Pattern: 1 wide CSV, entity prefixes, star schema, measures with answer key." }
+  ],
+  "outputs": [
+    { "path": "artifacts/fase-2/saidas/base-v1-sala-situacao-fiscal.zip", "action": "replace", "content": "1_tabela_unica/execucao_municipal_2023_2025.csv (wide, dirty), 2_auxiliar/populacao_municipios.csv (wide by year, forces unpivot), LEIA-ME.md (pt-BR: context, files, column dictionary, what students must do; do NOT list the injected defects one by one)" },
+    { "path": "artifacts/fase-2/saidas/espec-sala-situacao-fiscal.json", "action": "create", "content": "Public-safe spec for the wave-2 writer: columns with prefix/type/meaning, row counts, target model (tables, keys, grain), measure names + definitions (NO values), categories of dirtiness (no counts/locations), the grain trap described for the teacher-facing text only as a learning goal." },
+    { "path": "artifacts/fase-2/gerar_fiscal_v2.py", "action": "create, gitignored, deliver via send_message", "content": "Seeded generator reading the extracted v1 data." },
+    { "path": "artifacts/fase-3/sala-situacao-fiscal/guia-docente.md", "action": "create, gitignored, deliver via send_message", "content": "Answer key: defect list with counts, expected cleaned row counts per table, expected values of every measure for named filter contexts, suggested Power Query steps and DAX code, explanation of the grain trap and the wrong number students get if they ignore it." },
+    { "path": ".agents/reports/C2.json", "action": "create" }
+  ],
+  "constraints": [
+    "Grain of the wide CSV: municipio x month (2023-01..2025-12) x funcao de governo (~6: Saude, Educacao, Assistencia Social, Urbanismo, Administracao, Outras) = ~20.7k rows.",
+    "Column prefixes: MUN- (municipio: codigo, nome, regiao, capital flag, consorcio start), FUN- (funcao: codigo, nome, minimo constitucional % where applicable), EXE- (expense execution per funcao: dotacao atualizada, empenhado, liquidado, pago in the month), REC- (municipal revenue of the month: receita propria, transferencias estaduais, demais transferencias, total). Keep 20-35 columns.",
+    "Grain trap: REC- values are municipio x month facts repeated on every funcao row. Students must split them into fato_receita (MUN x month) before summing. Document in guia-docente the inflated wrong total (x6).",
+    "Derive values from contas_municipais annual totals (R.* and D.* accounts), spread monthly with plausible seasonality (e.g. IPTU concentrated Jan-Mar, transfer regularity, December expense peak). Split D across funcoes so Saude >= ~15% and Educacao >= ~25% of base in most municipalities, with a handful below the minimum (teachable alerts). Clean data must satisfy: liquidado <= empenhado <= dotacao; pago <= liquidado; annual sums match contas_municipais within rounding.",
+    "Auxiliary populacao_municipios.csv: codigo + pop_2023, pop_2024, pop_2025 columns (wide -> unpivot); municipality code in a different format than the main file (e.g. leading zeros) so the key needs normalization.",
+    "Dirty data like Moinhos: spaces, mixed case, accents dropped in part of rows; 3-5 date/competencia formats ('2024-03', '03/2024', 'mar/24', '2024-03-01'); money as 'R$ 1.234,56' in a share of rows and decimal comma vs point; funcao synonyms ('Saude'/'SAUDE'/'Saude Publica'); ~50 exact duplicate rows; a few negative values representing estornos (documented, must not be deleted blindly); NEVER corrupt key columns (municipio code within main file, funcao code).",
+    "Model target (6 tables): fato_execucao (MUN x month x funcao), fato_receita (MUN x month), dim_municipio (incl. population via fato_populacao or as annual table - pick one and document; recommended fato_populacao MUN x year as 7th optional table is acceptable but keep total <= 7), dim_funcao (with minimo_constitucional_pct), dim_calendario, populacao.",
+    "Measures (~15): dotacao, empenhado, liquidado, pago, % execucao (liquidado/dotacao), restos a pagar do periodo proxy (empenhado - pago), receita total, receita propria, % autonomia (propria/total), dependencia de transferencias, despesa per capita, receita per capita, % aplicado em Saude / Educacao vs minimo, municipios abaixo do minimo (count), YoY, acumulado no ano (YTD), real vs nominal optional (deflator) - keep optional.",
+    "Procurement, contracts, works, pension and state-level budget are dropped.",
+    "Seeded and reproducible. Python with pandas/openpyxl available.",
+    "Do not commit the generator, guia-docente or verification notes (gitignored, repo public). Deliver via send_message per .agents/PROTOCOL.md.",
+    "Do not touch src/, README.md, templates/ or the Espelho kit files."
+  ],
+  "workflow": [
+    { "step": 1, "do": "Extract v1 ZIP to scratchpad; profile cadastro_municipios and contas_municipais 2023-2025 (subagent haiku for counts)." },
+    { "step": 2, "do": "Build clean monthly tables (receita MUN x month; execucao MUN x month x funcao) honoring the identities and annual totals." },
+    { "step": 3, "do": "Denormalize into the wide table, write population wide file." },
+    { "step": 4, "do": "Inject documented defects with the seed; write the dirty CSV (UTF-8; choose separator and document in LEIA-ME)." },
+    { "step": 5, "do": "Reference cleaner in pandas reversing every defect; assert identities and equality with clean tables; compute all measures for the answer key, including the wrong grain-trap total." },
+    { "step": 6, "do": "Write LEIA-ME.md, espec JSON, guia-docente.md; zip; run acceptance checks; report and deliver instructor files." }
+  ],
+  "acceptance_criteria": [
+    { "id": "A1", "criterion": "ZIP contains exactly 1_tabela_unica/<csv>, 2_auxiliar/populacao_municipios.csv, LEIA-ME.md; total size < 8 MB.", "verify": "unzip -l output" },
+    { "id": "A2", "criterion": "Main CSV has 19k-23k rows (before duplicates), 20-35 columns, all prefixed MUN-/FUN-/EXE-/REC-.", "verify": "pandas read + assertion script" },
+    { "id": "A3", "criterion": "Reference cleaner reproduces clean tables exactly; identities hold; annual totals match contas_municipais within R$ 1 per municipio-account.", "verify": "assertion script exit 0" },
+    { "id": "A4", "criterion": "guia-docente gives every measure value for 2025 total, by funcao 2025, by year, and the grain-trap wrong total.", "verify": "guia-docente table present" },
+    { "id": "A5", "criterion": "Deterministic: two runs give byte-identical CSVs.", "verify": "sha256 across two runs" },
+    { "id": "A6", "criterion": "UTF-8 without BOM; no emojis; LEIA-ME in pt-BR.", "verify": "head -c3 check + grep" }
+  ],
+  "subagent_raci": [
+    { "activity": "Profiling raw files", "R": "subagent haiku", "A": "C2 child", "C": "-", "I": "manager" },
+    { "activity": "Monthly derivation, funcao split, defect design", "R": "C2 child", "A": "C2 child", "C": "subagent opus (adversarial review of identities and trap fairness)", "I": "manager" },
+    { "activity": "Reference cleaner and answer key verification", "R": "subagent sonnet", "A": "C2 child", "C": "-", "I": "manager" },
+    { "activity": "LEIA-ME pt-BR writing", "R": "subagent sonnet", "A": "C2 child", "C": "-", "I": "manager" }
+  ],
+  "depends_on": []
+}
