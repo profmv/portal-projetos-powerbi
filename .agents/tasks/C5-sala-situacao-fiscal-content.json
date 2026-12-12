@@ -1,0 +1,134 @@
+{
+  "protocol_version": "1.0",
+  "id": "C5",
+  "wave": 2,
+  "objective": "Rewrite the Sala de Situacao Fiscal student guide (roteiro-aluno.md) as a 3-hour final-project plan and update the kit page data in src/kits/main.jsx (projects['sala-situacao-fiscal'] only) to match the simplified dataset: 6-7 tables (fato_execucao, fato_receita, dim_municipio, dim_funcao, dim_calendario, populacao), ~15 measures, 96 municipios 2023-2025, grain trap on REC- columns, 1 wide CSV execucao_municipal_2023_2025.csv + populacao_municipios.csv.",
+  "metadata": {
+    "created_at": "2026-12-12T11:40:00Z",
+    "created_by": "manager session_01M5omcfe3FtKcLVnfAu4u8J",
+    "rationale": "User moved the deadline: class starts ~12:15 UTC, so wave 2 starts now in parallel with the data child instead of after it. Content follows the planned model and is reconciled with the data child's espec JSON as soon as it is pushed."
+  },
+  "manager": {
+    "session_id": "session_01M5omcfe3FtKcLVnfAu4u8J",
+    "branch": "claude/hopeful-curie-wj034c"
+  },
+  "model": {
+    "name": "opus",
+    "effort": "medium",
+    "justification": "pt-BR instructional writing that must stay consistent with a data spec under time pressure; medium effort for speed."
+  },
+  "persona": {
+    "name": "Instructional Designer (Power BI)",
+    "role": "Writes concise, step-by-step pt-BR student guides and page copy for a 3-hour final project.",
+    "stance": "Students must finish in 3 hours; every step maps to a course skill (Power Query, modeling, DAX, visuals); never reveal answer-key values."
+  },
+  "branch": {
+    "base": "claude/hopeful-curie-wj034c",
+    "work": "claude/hopeful-curie-wj034c-c5-sala-content"
+  },
+  "budget": {
+    "context_tokens": 250000,
+    "max_concurrent_subagents": 6,
+    "deadline_utc": "2026-12-12T12:03:00Z"
+  },
+  "inputs": [
+    {
+      "path": "artifacts/fase-3/sala-situacao-fiscal/roteiro-aluno.md",
+      "note": "Current 8-lesson guide to replace."
+    },
+    {
+      "path": "src/kits/main.jsx",
+      "note": "projects['sala-situacao-fiscal'] object incl. finalProject (added by C3)."
+    },
+    {
+      "path": ".agents/tasks/C2-*.json",
+      "note": "Data plan: columns prefixes, model, measures, dirtiness."
+    },
+    {
+      "path": "origin/claude/hopeful-curie-wj034c-c2-fiscal-data: artifacts/fase-2/saidas/espec-sala-situacao-fiscal.json and LEIA-ME inside the ZIP",
+      "note": "Poll with `git fetch origin claude/hopeful-curie-wj034c-c2-fiscal-data` every few minutes; when present, align column/table/measure names exactly. If not present by 11:58 UTC, finish from the manifest plan and list mismatches as pending."
+    }
+  ],
+  "outputs": [
+    {
+      "path": "artifacts/fase-3/sala-situacao-fiscal/roteiro-aluno.md",
+      "action": "rewrite"
+    },
+    {
+      "path": "src/kits/main.jsx",
+      "action": "edit only projects['sala-situacao-fiscal']: stats (e.g. ['3 horas','Projeto final'], level, '2023-2025'), sources (2 entries: tabela unica + auxiliar), model, transformations (4-5 steps matching dirtiness), chapters (3-4 report pages), delivery, rubric (sum 100), finalProject numbers/timeline if they changed. Keep timeline/personas/ethics/glossary but trim items that reference dropped data."
+    },
+    {
+      "path": ".agents/reports/C5.json",
+      "action": "create"
+    }
+  ],
+  "constraints": [
+    "Deadline: push by 12:03 UTC. Report partial rather than late.",
+    "pt-BR student text, no emojis, UTF-8 no BOM.",
+    "Guide structure: contexto e pergunta; arquivos; cronograma 3h (blocos com horario); passo a passo Power Query (limpeza de texto, datas, moeda, booleanos, duplicatas, despivotar auxiliar, normalizar tabela larga em fatos/dimensoes por prefixo); modelo alvo (diagrama em texto); lista de medidas DAX com definicao (sem valores); paginas do relatorio; checklist de entrega; rubrica.",
+    "Never include answer-key numbers or the exact list/count of injected defects.",
+    "Do not run npm run build. Validate JSX with `npx vite build --outDir /tmp/x-build` (outDir outside repo) or `node --check` equivalent; ensure it compiles.",
+    "Do not edit the other kit's object, styles.css, vite.config.js, artifacts/fase-2."
+  ],
+  "workflow": [
+    {
+      "step": 1,
+      "do": "Read inputs; fetch data branch."
+    },
+    {
+      "step": 2,
+      "do": "Rewrite roteiro (subagent sonnet may draft sections in parallel)."
+    },
+    {
+      "step": 3,
+      "do": "Edit main.jsx project object; compile check."
+    },
+    {
+      "step": 4,
+      "do": "Reconcile names with espec when available; commit, push, report."
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "A1",
+      "criterion": "roteiro has 3-hour schedule summing to 180 min and all listed sections.",
+      "verify": "read + grep"
+    },
+    {
+      "id": "A2",
+      "criterion": "main.jsx compiles (vite build to outDir outside repo succeeds).",
+      "verify": "build exit 0"
+    },
+    {
+      "id": "A3",
+      "criterion": "Rubric sums to 100; no answer values present.",
+      "verify": "node eval"
+    },
+    {
+      "id": "A4",
+      "criterion": "Table/measure names match espec JSON (or mismatches listed as pending).",
+      "verify": "diff list"
+    }
+  ],
+  "subagent_raci": [
+    {
+      "activity": "Section drafting",
+      "R": "subagent sonnet",
+      "A": "C5 child",
+      "C": "-",
+      "I": "manager"
+    },
+    {
+      "activity": "Name reconciliation vs espec",
+      "R": "subagent haiku",
+      "A": "C5 child",
+      "C": "-",
+      "I": "manager"
+    }
+  ],
+  "depends_on": [
+    "C2",
+    "C3"
+  ]
+}
