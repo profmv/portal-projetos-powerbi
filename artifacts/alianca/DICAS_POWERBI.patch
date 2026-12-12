@@ -1,0 +1,34 @@
+diff --git a/downloads/DICAS_POWERBI.md b/downloads/DICAS_POWERBI.md
+index 1e6b910..d517b0b 100644
+--- a/downloads/DICAS_POWERBI.md
++++ b/downloads/DICAS_POWERBI.md
+@@ -56,6 +56,12 @@ dim_produtos ────┼─→ fato_vendas_loja              └──N:1─
+ Cinco fatos com grãos diferentes — mensalidade, participação em partida,
+ partida, linha de bilheteria e item de venda.
+ 
++Regra do Power BI: entre duas tabelas só pode haver **um** relacionamento
++ativo, e de uma tabela para outra só pode existir **um** caminho de filtro
++ativo. Um calendário ligado a vários fatos não fere a regra (cada ligação é
++um par diferente). A única relação inativa do modelo é
++`dim_calendario` → `dim_socios[SOC-Data_Cancelamento]` (veja o passo 7).
++
+ ## A ponte N:N: `fato_escalacao`
+ 
+ Um jogador atua em **muitas** partidas; uma partida escala **muitos**
+@@ -196,9 +202,13 @@ jogadores — conta participações. Para contar partidas use
+    * `Renda_Por_Torcedor` = `PART-Renda_Bruta` ÷ `PART-Publico_Total`.
+    * `Taxa_Ocupacao` = `PART-Publico_Total` ÷ 28.000.
+    * `Saldo_Gols` = gols marcados − sofridos; `Aproveitamento` = pontos ÷ 3.
+-7. Relacione `dim_calendario` com `PART-Data_Partida` e crie relacionamentos
+-   inativos para `MENS-Data_Competencia` e `LOJA-Data_Venda`, ativando com
+-   `USERELATIONSHIP` conforme a análise.
++7. Relacione `dim_calendario[CAL-Data]` com `PART-Data_Partida`,
++   `MENS-Data_Competencia` e `LOJA-Data_Venda` — os três **ativos**, porque
++   cada um é o único caminho do calendário até a sua tabela. Crie também
++   `dim_calendario[CAL-Data]` → `dim_socios[SOC-Data_Cancelamento]`, mas
++   **inativo**: ativo, ele abriria um segundo caminho do calendário até as
++   mensalidades e as vendas (passando por `dim_socios`) e o modelo ficaria
++   ambíguo. A medida `Cancelamentos` liga essa relação com `USERELATIONSHIP`.
+ 
+ ## Medidas DAX
+ 
