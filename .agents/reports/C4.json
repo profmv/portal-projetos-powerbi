@@ -1,0 +1,35 @@
+{
+  "protocol_version": "1.0",
+  "task_id": "C4",
+  "status": "done",
+  "metadata": {
+    "reported_at": "2026-12-12T11:42:30Z",
+    "model": "claude-opus-5-5",
+    "session_id": "session_01M5omceLr7vrywruHwEYfKN",
+    "branch": "claude/hopeful-curie-wj034c-c4-espelho-content",
+    "head_commit": "5e0c41c",
+    "tokens_used_estimate": 60000
+  },
+  "summary": "Rewrote roteiro-aluno.md as a 3-hour final-project guide (9 sections: context, files, 180-min schedule, 10-step Power Query, target model diagram, 17 DAX measures with definitions, 3 report pages, delivery checklist, 100-point rubric). Rebuilt projects['espelho-da-cidade'] in src/kits/main.jsx (stats, 2 sources, 8-table model, 5 transformations, 3 chapters, ethics, glossary, delivery, rubric summing 100; dropped the 2022 ouvidoria timeline item). Names and definitions aligned with C1 espec-espelho-da-cidade.json (spec_version 2.0) fetched at 11:40 UTC.",
+  "acceptance": [
+    { "id": "A1", "result": "pass", "evidence": "Schedule rows 20+60+30+40+30 = 180 min (awk sum); all 9 required sections present (grep '^## ')." },
+    { "id": "A2", "result": "pass", "evidence": "npx vite build --outDir <scratchpad>/xb exit 0 after final edit." },
+    { "id": "A3", "result": "pass", "evidence": "node eval over main.jsx rubric = 100; roteiro rubric 25+20+25+20+10 = 100; grep for espec row counts (32166, 32116, 11788, per-year counts) found nothing; no defect counts or measure values in text." },
+    { "id": "A4", "result": "pass", "evidence": "Measure names copied from espec measures[] (17); table names, column names (SRV-id_servidor, QDR-matricula, QDR-ano, CAR-codigo_cargo + CAR-nivel composite key, UNI-codigo_unidade, DIS-codigo_distrito D01-D14), census Total column, numeric distrito, Feminino/Masculino vs Mulher/Homem, data_referencia 31/12 and calendar from 2010 reflected in guide and model text. No mismatches outstanding." }
+  ],
+  "outputs": [
+    { "path": "artifacts/fase-3/espelho-da-cidade/roteiro-aluno.md", "action": "rewrite", "description": "3-hour final-project student guide" },
+    { "path": "src/kits/main.jsx", "action": "edit", "description": "projects[espelho-da-cidade] object only" },
+    { "path": ".agents/reports/C4.json", "action": "create", "description": "This report" }
+  ],
+  "instructor_files": [],
+  "subagents": [],
+  "risks": [
+    "Guide was not cross-read against the LEIA-ME inside the ZIP; wording on separator/encoding taken from the espec.",
+    "Kit page not visually checked in the vite dev server (compile check only).",
+    "Personas (Lia, Nara, Davi) and pre-2023 timeline items kept as narrative context although the data window is 2023-2025."
+  ],
+  "pending": [],
+  "handoff": null,
+  "needs_user": []
+}
