@@ -18,10 +18,12 @@ Live status: `node scripts/harness/orchestrate.mjs status`
 ## Session registry
 | Id | Session | Launched | State |
 |---|---|---|---|
-| C1 | session_01M5omcgNtTecbfDdzREhjNk | 2026-12-12 11:25 UTC | running |
-| C2 | session_01M5omcgRE71vmgzs3MrdWc8 | 2026-12-12 11:25 UTC | running |
+| C1 | session_01M5omcgNtTecbfDdzREhjNk | 2026-12-12 11:25 UTC | done, merged, archived |
+| C2 | session_01M5omcgRE71vmgzs3MrdWc8 | 2026-12-12 11:25 UTC | done, merged; generator transfer pending |
 | C3 | session_01M5omcg6v2fq5AQme1gR7w2 | 2026-12-12 11:25 UTC | done, merged 816ff21, archived |
-| C4 | session_01M5omceLr7vrywruHwEYfKN | 2026-12-12 11:37 UTC | running |
-| C5 | session_01M5omcfV4FsvsmHUd4nMqAY | 2026-12-12 11:37 UTC | running |
+| C4 | session_01M5omceLr7vrywruHwEYfKN | 2026-12-12 11:37 UTC | done, merged, archived |
+| C5 | session_01M5omcfV4FsvsmHUd4nMqAY | 2026-12-12 11:37 UTC | done, merged, archived |
 
 Deadline change 11:36 UTC (user): class starts ~12:15 UTC. Data push 11:58, content push 12:03, integration 12:04-12:12. Templates regeneration deferred.
+
+Integration: docs/ rebuilt and pushed at ~11:55 UTC. Instructor files saved locally (gitignored): both guia-docente.md, gerar_espelho_v2.py (verified byte-identical regeneration).
