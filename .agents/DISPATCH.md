@@ -14,3 +14,10 @@ Source plan: docs/handoffs/HANDOFF_001.md (decisions section)
 | 3 | mgr | Merge, build docs/, screenshots, push | manager | claude/hopeful-curie-wj034c | C1-C5 |
 
 Live status: `node scripts/harness/orchestrate.mjs status`
+
+## Session registry
+| Id | Session | Launched | State |
+|---|---|---|---|
+| C1 | session_01M5omcgNtTecbfDdzREhjNk | 2026-12-12 11:25 UTC | running |
+| C2 | session_01M5omcgRE71vmgzs3MrdWc8 | 2026-12-12 11:25 UTC | running |
+| C3 | session_01M5omcg6v2fq5AQme1gR7w2 | 2026-12-12 11:25 UTC | running |
