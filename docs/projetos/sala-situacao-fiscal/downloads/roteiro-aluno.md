@@ -1,72 +1,186 @@
-Resumo. Investigue a sustentabilidade fiscal e a conversão de recursos públicos em serviços no Estado fictício de Serra Dourada. O exercício percorre oito marcos, da base bruta à apresentação de uma proposta fundamentada.
+Resumo. Projeto final do curso, em 3 horas: transforme uma tabela única e suja de execução fiscal municipal em um modelo estrela, crie cerca de 15 medidas em DAX e monte um painel que responda à pergunta do caso. Cenário e dados fictícios.
 
-# Sala de Situação Fiscal - roteiro do aluno
+# Sala de Situação Fiscal - roteiro do aluno (projeto final, 3 horas)
 
-## Missão e entregas
+## 1. Contexto e pergunta
 
-A Secretaria da Fazenda e Planejamento e a Controladoria-Geral querem compreender a arrecadação, a execução orçamentária, a situação dos municípios e a qualidade das compras e obras. Os dados e os territórios são fictícios, de 2013 a 2025. Sua equipe atuará como analista: identifique padrões, explicite incertezas e proponha decisões verificáveis.
+A Secretaria da Fazenda e Planejamento do Estado fictício de Serra Dourada precisa acompanhar as finanças dos seus 96 municípios entre 2023 e 2025. A equipe recebeu uma extração única, larga e sem tratamento, mais um arquivo auxiliar de população. Seu papel é o de analista: limpar, modelar, medir e comunicar.
 
-Entregue um arquivo `.pbix` funcional, uma síntese fiscal de uma página para a Secretaria com três recomendações e uma estimativa de economia, uma nota metodológica sobre cobertura, lacunas e interpretação dos alertas, e uma apresentação de dez minutos. Para cada alerta, indique a evidência adicional necessária e a decisão que ela informaria. A estimativa de economia é contrafactual e deve apresentar universo, hipótese, cálculo, exclusões e limitações; não a apresente como economia já obtida.
+**Pergunta do caso:** em quais etapas da receita e da despesa dos 96 municípios a execução perde ritmo antes de virar serviço?
 
-## Oito marcos
+Para responder, o painel deve mostrar:
 
-1. **Inventário e perguntas.** Examine o conteúdo do ZIP e o LEIA-ME. Registre fonte, período, grão, chaves, campos e qualidade de cada arquivo. Formule perguntas para os cinco capítulos e documente limites de comparabilidade.
-2. **Receitas e território.** Combine os arquivos mensais de arrecadação respeitando codificação e cabeçalhos históricos. Padronize tributo, setor e código municipal com tabela de correspondência validada; confira totais antes e depois. Transforme população anual e deflator em tabelas por ano e preserve a origem territorial.
-3. **Orçamento e contas.** Separe execução corrente e restos a pagar; trate os blocos da LOA, exclua subtotais e diferencie previsão de receita de dotação. Nas contas municipais, preserve a situação de entrega e use contas folha sem somar pais e filhos. Despivote transferências e reconcilie o subconjunto estadual com contas locais sem duplicá-lo.
-4. **Compras e obras.** Expanda processos, itens, licitantes e lances em tabelas de grãos próprios. Valide vencedores e fornecedores; normalize itens e embalagens com equivalências e especificações. Separe contrato, item, aditivo, obra e medição; identifique pagamentos pontuais comparáveis e rejeições justificadas.
-5. **Modelo e qualidade.** Construa dimensões compartilhadas e fatos com relacionamentos um-para-muitos e filtro em uma direção. Documente calendários e papéis de ente, comprador, origem e destinatário. Verifique unicidade, órfãos, totais, cobertura, estornos e reconciliações; mantenha nulos e dados ausentes distintos de zero.
-6. **Indicadores.** Implemente o catálogo abaixo, documentando fórmula, numerador, denominador, recorte, unidade, cobertura e limitações. Reconcile a janela móvel com os relatórios fiscais e trate estoques como semiaditivos. Valide o cálculo em exemplos rastreáveis.
-7. **Narrativa e revisão fiscal.** Construa os cinco capítulos, com ferramenta de detalhamento por ente, navegação por bookmarks e tooltips com as bases. Aplique regras oficiais somente quando vigência, regime, escopo e base forem compatíveis. Diferencie regra legal verificada, limiar didático e situação não verificável.
-8. **Entrega e defesa.** Revise o PBIX e a nota metodológica, apresente a síntese e defenda as três recomendações em dez minutos. Demonstre pelo menos uma reconciliação, um alerta e a estimativa de economia; explique o que seria necessário confirmar antes da decisão.
+- quanto foi autorizado, empenhado, liquidado e pago, por município, função de governo e mês;
+- de onde vem a receita de cada município (própria ou transferida) e o grau de autonomia;
+- se Saúde e Educação atingem os mínimos de aplicação (15% e 25% da base de cálculo);
+- como esses indicadores evoluem de um ano para o outro.
 
-## Cinco capítulos do relatório
+## 2. Arquivos
 
-| Capítulo | Pergunta | Visuais sugeridos |
+Baixe o ZIP do kit e leia o `LEIA-ME.md` antes de abrir o Power BI.
+
+| Arquivo | Conteúdo | Formato |
 |---|---|---|
-| De onde vem o dinheiro | Como se compõe a arrecadação e como a previsão se compara ao realizado? | Cascata de receita; previsto e realizado por ano. |
-| Do orçamento ao pagamento | Onde a execução desacelera e qual é o saldo de restos? | Funil de etapas; calendário de empenhos; evolução dos restos. |
-| Saúde fiscal dos municípios | Como variam autonomia, dependência e indicadores fiscais? | Mapa esquemático; marcadores de limite; dispersão por município. |
-| Comprar e construir | Quais processos, preços e obras merecem revisão? | Histograma; distribuição de preços; Pareto de fornecedores; cronograma. |
-| Sustentabilidade | Como pessoal, previdência, dívida e caixa se relacionam? | Séries; árvore de decomposição; perfil do ente; recomendações. |
+| `1_tabela_unica/execucao_municipal_2023_2025.csv` | Uma linha por município x mês de competência x função de governo. | CSV, UTF-8, separador `;` |
+| `2_auxiliar/populacao_municipios.csv` | População por município, uma coluna por ano (`pop_2023`, `pop_2024`, `pop_2025`). | CSV, UTF-8 |
+| `LEIA-ME.md` | Contexto e dicionário de colunas. | Markdown |
 
-O mapa é esquemático e não representa limites geográficos reais. Use rótulos e ícones textuais além da cor; apresente cobertura e denominador em cada visual relevante.
+As colunas da tabela única têm prefixos que indicam a que entidade pertencem:
 
-## Catálogo obrigatório de medidas e técnicas
+| Prefixo | Entidade | Colunas |
+|---|---|---|
+| `MUN-` | Município | `MUN-CODIGO`, `MUN-NOME`, `MUN-COD_REGIAO`, `MUN-REGIAO`, `MUN-CAPITAL`, `MUN-INICIO_CONSORCIO` |
+| `FUN-` | Função de governo | `FUN-CODIGO`, `FUN-NOME`, `FUN-MINIMO_CONSTITUCIONAL` |
+| `EXE-` | Execução da despesa no mês | `EXE-COMPETENCIA`, `EXE-DOTACAO_ATUALIZADA`, `EXE-EMPENHADO`, `EXE-LIQUIDADO`, `EXE-PAGO` |
+| `REC-` | Receita do município no mês | `REC-IMPOSTOS_LOCAIS`, `REC-OUTRAS_RECEITAS_PROPRIAS`, `REC-RECEITA_PROPRIA`, `REC-TRANSF_SERRA_DOURADA`, `REC-DEMAIS_TRANSFERENCIAS`, `REC-TRANSFERENCIAS`, `REC-DEMAIS_RECEITAS`, `REC-RECEITA_TOTAL` |
 
-| Nível | Medidas e práticas |
+**Atenção ao grão.** Todas as linhas têm o mesmo formato, mas nem todas as colunas descrevem a mesma coisa. Antes de somar qualquer coluna, pergunte: "este valor é da função, do município ou do mês?". Se a resposta não for "da linha inteira", a coluna precisa ir para outra tabela.
+
+## 3. Cronograma de 3 horas
+
+| Horário | Bloco | Duração | Resultado esperado |
+|---|---|---:|---|
+| 0:00-0:20 | Entender o caso e os dados | 20 min | Pergunta anotada; colunas classificadas por prefixo; grão de cada grupo de colunas identificado. |
+| 0:20-1:15 | Power Query | 55 min | Consultas limpas e normalizadas em 6 tabelas, com totais conferidos. |
+| 1:15-1:45 | Modelagem | 30 min | Modelo estrela com relacionamentos 1:N, filtro em uma direção e calendário marcado. |
+| 1:45-2:30 | DAX | 45 min | Cerca de 15 medidas organizadas em uma tabela de medidas. |
+| 2:30-3:00 | Painel e conclusões | 30 min | 4 páginas de relatório, síntese escrita e checklist de entrega. |
+| **Total** | | **180 min** | |
+
+Dica: salve o `.pbix` ao final de cada bloco com um nome versionado (`v1`, `v2`...).
+
+## 4. Passo a passo no Power Query (0:20-1:15)
+
+Trabalhe sempre a partir de uma consulta base e crie as demais por **Referência**, nunca por cópia.
+
+### 4.1 Consulta base `stg_execucao`
+
+1. Importe o CSV com separador `;` e codificação UTF-8 (65001). Desative a detecção automática de tipos e mantenha tudo como texto no início.
+2. **Texto.** Em todas as colunas de texto: Aparar, Limpar e padronizar maiúsculas/minúsculas (por exemplo, Colocar Cada Palavra em Maiúscula em nomes). Atenção a espaços duplicados no meio do texto e a nomes escritos com e sem acento: crie uma regra de substituição ou use o nome a partir do código.
+3. **Função de governo.** O nome da função aparece com sinônimos e abreviações. Não tente corrigir nome por nome: o `FUN-CODIGO` é confiável e é ele que define a função. O nome oficial virá da dimensão.
+4. **Competência.** A coluna `EXE-COMPETENCIA` mistura formatos de mês. Crie uma coluna `data_competencia` com o **primeiro dia do mês**, tratando cada formato encontrado (use colunas condicionais, `Text.Contains`, `Date.FromText` com cultura `pt-BR` ou uma função personalizada). Confira que todas as linhas ficaram com data válida e que o período vai de jan/2023 a dez/2025.
+5. **Moeda.** Os valores `EXE-` e `REC-` aparecem como `R$ 1.234,56`, com vírgula ou com ponto decimal. Remova `R$` e espaços, padronize o separador decimal e só então altere o tipo para Número Decimal Fixo (moeda) usando a localidade correta. Nunca converta antes de padronizar.
+6. **Percentual.** `FUN-MINIMO_CONSTITUCIONAL` aparece como `15%` ou como fração. Converta tudo para fração decimal (0,15). Em branco significa "sem mínimo", não zero.
+7. **Booleanos.** `MUN-CAPITAL` usa grafias diferentes para sim e não. Padronize para `Sim`/`Não` (ou verdadeiro/falso).
+8. **Datas.** `MUN-INICIO_CONSORCIO` mistura formatos de data e pode estar em branco (município fora do consórcio). Converta e mantenha os nulos.
+9. **Duplicatas.** Existem linhas repetidas por inteiro. Remova duplicatas considerando todas as colunas e compare a contagem de linhas antes e depois.
+10. **Estornos.** Alguns valores negativos são estornos legítimos. **Não filtre valores negativos.**
+11. Conferência: anote a soma de `EXE-LIQUIDADO` antes e depois das etapas 9 e 10. A diferença deve ser explicável apenas pelas duplicatas removidas.
+
+Desative o carregamento de `stg_execucao` (ela é só um ponto de partida).
+
+### 4.2 Normalizar a tabela larga por prefixo
+
+Crie as tabelas abaixo como referências de `stg_execucao`:
+
+| Tabela | Como montar |
 |---|---|
-| Básico | Totais com grão declarado e participações; execução paga sobre autorizada; diferença entre orçamento e execução; média de licitantes distintos por processo; desconto ponderado como um menos adjudicado sobre estimado. |
-| Intermediário | Acumulado no ano e comparação com ano anterior; valores reais e por habitante; índice de sazonalidade; MAPE; autonomia de receita própria e dependência de transferências; dívida e caixa no último fechamento disponível; Pareto de fornecedores. |
-| Avançado | RCL móvel de 12 meses; razão de pessoal e semáforo com regra legal aplicável; nota fiscal A a D com pesos ajustáveis; cobertura dos restos por caixa; HHI de fornecedores; dispersão e economia contrafactual por item; histograma ao redor do limiar didático; aditivos por natureza; desvios de custo e prazo; hierarquia de contas com `PATH`; grupo de cálculo nominal/real/per capita/% RCL; parâmetros de campo e RLS por ente. |
+| `dim_municipio` | Escolha as colunas `MUN-`, remova duplicatas pelo código e renomeie (`codigo_municipio`, `nome`, `cod_regiao`, `regiao`, `capital`, `inicio_consorcio`). Confira que cada código aparece uma única vez. |
+| `dim_funcao` | Escolha `FUN-CODIGO` e `FUN-MINIMO_CONSTITUCIONAL`, remova duplicatas e adicione um nome oficial por código (tabela digitada ou mesclagem). Colunas: `codigo_funcao`, `nome_funcao`, `minimo_constitucional_pct`. |
+| `fato_execucao` | Mantenha apenas `codigo_municipio`, `data_competencia`, `codigo_funcao` e as quatro colunas `EXE-` de valor (`dotacao_atualizada`, `empenhado`, `liquidado`, `pago`). |
+| `fato_receita` | Mantenha `codigo_municipio`, `data_competencia` e as colunas `REC-`. Remova duplicatas por município e mês: a receita é um fato do município no mês, repetido em todas as linhas de função. |
 
-Declare quando uma medida for indisponível por falta de cobertura ou de base compatível. A nota fiscal é uma classificação didática com polaridade e pesos explícitos; não altera limites legais. Teste a segurança usando identidades fictícias e documente o alcance de cada papel.
+Pergunta de controle: quantas linhas `fato_receita` deveria ter? Calcule a partir do número de municípios e de meses e compare com o resultado.
 
-## Regras e interpretação
+### 4.3 Despivotar a tabela auxiliar
 
-Use `parametros_legais.xlsx` para localizar regra, escopo, período, operador, base e referência. Selecione uma única regra verificada e consulte o texto oficial aplicável ao exercício; uma correspondência ausente ou ambígua exige status `[VERIFY]`, não um semáforo conclusivo. Limiares simulados da aba `Limiar didático` são apenas referências para o histograma: não comprovam direito à dispensa nem irregularidade. Diferencie emergência de dispensa por valor e use o regime do contrato na análise de aditivos.
+1. Importe `populacao_municipios.csv`.
+2. Selecione `cod_municipio` e use **Transformar > Despivotar outras colunas**.
+3. Extraia o ano do nome da coluna (`pop_2024` vira `2024`) e converta para número inteiro.
+4. **Chave.** O código do município está em formato diferente de `MUN-CODIGO`. Normalize (tipo texto, mesmo número de caracteres, sem zeros ou espaços extras) até que todos os códigos encontrem correspondência em `dim_municipio`. Verifique com uma mesclagem do tipo Anti Esquerda: o resultado deve ser vazio.
+5. Renomeie para `fato_populacao` com colunas `codigo_municipio`, `ano`, `populacao`.
 
-Fontes de partida: [LRF](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp101.htm), [Resolução do Senado 40/2001](https://legis.senado.leg.br/norma/562458/publicacao?tipoDocumento=RSF&tipoTexto=PUB), [LC 141/2012](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp141.htm), [Constituição](https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm), [Lei 8.666/1993](https://www.planalto.gov.br/ccivil_03/leis/l8666cons.htm), [Lei 14.133/2021](https://planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm) e [Lei 13.979/2020](https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2020/lei/l13979.htm). Registre artigo, versão histórica, data, escopo e justificativa.
+### 4.4 Calendário
 
-Não infira causalidade ou infração apenas de uma associação ou alerta. Compare preços somente para itens, especificações, unidades e períodos compatíveis; avalie frete, escala, prazo, qualidade e condições de entrega. Valores da função Saúde e ASPS têm escopos distintos. Não interprete ausência de prestação como despesa ou receita zero.
+Crie `dim_calendario` (Power Query ou DAX com `CALENDAR`) cobrindo de 01/01/2023 a 31/12/2025, com colunas `data`, `ano`, `mes_num`, `mes_nome`, `ano_mes`. Ordene `mes_nome` por `mes_num`.
 
-## Avaliação - 100 pontos
+## 5. Modelo alvo (1:15-1:45)
+
+```text
+                    dim_calendario
+                      [data]
+                     /       \
+                   1:N       1:N
+                   /           \
+dim_funcao --1:N-- fato_execucao   fato_receita
+[codigo_funcao]     \                /
+                    N:1            N:1
+                      \            /
+                      dim_municipio --1:N-- fato_populacao
+                      [codigo_municipio]     [codigo_municipio, ano]
+```
+
+Regras:
+
+- Seis tabelas: `fato_execucao`, `fato_receita`, `fato_populacao`, `dim_municipio`, `dim_funcao`, `dim_calendario`.
+- Todos os relacionamentos são 1:N, com filtro em **uma direção** (da dimensão para o fato).
+- `dim_calendario[data]` se relaciona com `data_competencia` de `fato_execucao` e de `fato_receita`. Marque `dim_calendario` como tabela de datas.
+- `fato_populacao` **não** se relaciona com o calendário; a medida de população lê o último ano do contexto.
+- Oculte as colunas-chave dos fatos e use nos visuais apenas campos das dimensões.
+- Crie uma tabela vazia `_Medidas` para guardar todas as medidas.
+
+## 6. Medidas DAX (1:45-2:30)
+
+Implemente as medidas 1 a 19 (as essenciais somam cerca de 15; as de mínimos e tempo completam o conjunto). A medida 20 é opcional. Use sempre `DIVIDE` em razões. Formate valores como moeda e razões como percentual.
+
+| # | Medida | Definição |
+|---:|---|---|
+| 1 | `Dotação` | Soma de `fato_execucao[dotacao_atualizada]`. |
+| 2 | `Empenhado` | Soma de `fato_execucao[empenhado]`. |
+| 3 | `Liquidado` | Soma de `fato_execucao[liquidado]` (estornos incluídos). |
+| 4 | `Pago` | Soma de `fato_execucao[pago]`. |
+| 5 | `% Execução` | `Liquidado` / `Dotação`. |
+| 6 | `Restos a pagar do período (proxy)` | `Empenhado` - `Pago`. |
+| 7 | `Receita Total` | Soma de `fato_receita[receita_total]`. |
+| 8 | `Receita Própria` | Soma de `fato_receita[receita_propria]`. |
+| 9 | `% Autonomia` | `Receita Própria` / `Receita Total`. |
+| 10 | `Dependência de Transferências` | Soma das transferências / `Receita Total`. |
+| 11 | `População` | Soma da população do último ano presente no contexto de filtro (use `MAX(dim_calendario[ano])` e `CALCULATE`). |
+| 12 | `Despesa per capita` | `Liquidado` / `População`. |
+| 13 | `Receita per capita` | `Receita Total` / `População`. |
+| 14 | `Base Mínimos` | Impostos locais + transferências (estaduais e demais). |
+| 15 | `% Aplicado Saúde` | `Liquidado` da função Saúde (código 10) / `Base Mínimos`. Compare com 15%. |
+| 16 | `% Aplicado Educação` | `Liquidado` da função Educação (código 12) / `Base Mínimos`. Compare com 25%. |
+| 17 | `Municípios abaixo do mínimo` | Contagem de municípios cujo percentual anual está abaixo do mínimo (uma medida para Saúde e outra para Educação; use `COUNTROWS` + `FILTER` sobre `VALUES(dim_municipio[codigo_municipio])`). |
+| 18 | `Liquidado YTD` | `TOTALYTD` de `Liquidado`. |
+| 19 | `Liquidado YoY %` | `Liquidado` / `Liquidado` do mesmo período do ano anterior (`SAMEPERIODLASTYEAR`) - 1. |
+| 20 | `Resultado orçamentário` (opcional) | `Receita Total` - `Liquidado`. |
+
+Observações:
+
+- Em `% Aplicado Saúde` e `% Aplicado Educação`, a função filtra o numerador, mas **não** o denominador. Use `CALCULATE` com `REMOVEFILTERS(dim_funcao)` na base ou filtre a função apenas no numerador.
+- Teste cada medida em uma matriz simples (ano x função ou ano x região) antes de levá-la ao painel. Se a receita mudar ao filtrar por função, o grão está errado: volte ao item 4.2.
+
+## 7. Páginas do relatório (2:30-3:00)
+
+| Página | Pergunta | Visuais sugeridos |
+|---|---|---|
+| 1. Visão geral | Quanto entrou e quanto foi executado no período? | Cartões (Receita Total, Liquidado, % Execução, % Autonomia); linha mensal de receita e liquidado; segmentação por ano e região. |
+| 2. Do orçamento ao pagamento | Em que etapa a despesa perde ritmo? | Funil ou barras Dotação > Empenhado > Liquidado > Pago; matriz função x ano com % Execução; Restos a pagar (proxy) por mês. |
+| 3. Receita e autonomia | Quem depende mais de transferências? | Barras empilhadas de receita própria e transferências por região; dispersão % Autonomia x Receita per capita por município. |
+| 4. Mínimos de Saúde e Educação | Quem não atinge os mínimos e como isso evolui? | Tabela por município com % Aplicado e formatação condicional; cartões com Municípios abaixo do mínimo; linha YoY. |
+
+Em todas as páginas: título que responda à pergunta, unidade e período visíveis, rótulos diretos e cor como apoio (não como única forma de informação). Cenário e dados fictícios.
+
+## 8. Checklist de entrega
+
+- [ ] `.pbix` abre sem erros e todas as consultas atualizam.
+- [ ] Consultas nomeadas, etapas renomeadas e `stg_execucao` sem carregamento.
+- [ ] Seis tabelas no modelo, relacionamentos 1:N com filtro em uma direção, calendário marcado.
+- [ ] Receita não muda ao filtrar por função (grão verificado).
+- [ ] Estornos preservados; duplicatas removidas; chave da população normalizada sem órfãos.
+- [ ] Medidas 1 a 19 na tabela `_Medidas`, formatadas.
+- [ ] Quatro páginas de relatório que respondem à pergunta do caso.
+- [ ] Síntese curta (5 a 10 linhas) com três conclusões e uma recomendação, escrita na última página ou em um arquivo à parte.
+
+## 9. Rubrica - 100 pontos
 
 | Critério | Pontos | Evidência esperada |
 |---|---:|---|
-| Ingestão e qualidade | 20 | Transformações rastreáveis, cobertura, rejeições e reconciliações. |
-| Modelo e segurança | 20 | Grãos, relações, calendário, semiaditividade e testes de RLS. |
-| Medidas e regras | 25 | Catálogo implementado, bases corretas, testes e limites compatíveis. |
-| Análise e narrativa | 15 | Cinco capítulos, visuais legíveis, contexto e interpretação responsável. |
-| Síntese e apresentação | 15 | Três recomendações, economia justificada, evidências e defesa oral. |
-| Nota metodológica | 5 | Lacunas, hipóteses, exclusões e diligências. |
+| Power Query: limpeza | 20 | Texto, datas, moeda, percentuais e booleanos padronizados; duplicatas removidas; estornos mantidos; totais conferidos. |
+| Power Query: normalização | 15 | Tabela larga separada por prefixo em fatos e dimensões; auxiliar despivotada com chave normalizada. |
+| Modelagem | 20 | Grãos corretos (receita fora da execução), relacionamentos 1:N, direção única, calendário marcado. |
+| DAX | 25 | Medidas corretas com `DIVIDE`, `CALCULATE`, inteligência de tempo e mínimos com a base certa. |
+| Painel e narrativa | 15 | Quatro páginas legíveis, títulos que respondem perguntas, acessibilidade básica. |
+| Síntese | 5 | Conclusões coerentes com os números do painel e uma recomendação. |
 | **Total** | **100** | |
-
-## Glossário breve
-
-RCL é a receita corrente líquida usada como base fiscal aplicável; empenho reserva dotação, liquidação verifica a obrigação e pagamento quita a despesa; restos a pagar são despesas inscritas para pagamento posterior; ASPS são ações e serviços públicos de saúde elegíveis; aditivo modifica condições contratuais e deve ser classificado por natureza.
-
-## PROVA
-
-```json
-{"phase":3,"scope":"student brief","evidence":["approved project design","eight milestones","five chapters","100-point rubric"],"status":"prepared for review"}
-```
