@@ -1,7 +1,8 @@
 # HANDOFF 002 - Final-project kits delivered; revision pass; instructor-file storage pending
 
 Criado: 2026-12-12 12:12
-Branch: claude/hopeful-curie-wj034c | HEAD: e8083ec | Status: delivered (2 pendencies) | Previous: docs/handoffs/HANDOFF_001.md
+Atualizado: 2026-12-12 12:57
+Branch: claude/hopeful-curie-wj034c | HEAD: 0b5af90 | Status: delivered (2 pendencies) | Previous: docs/handoffs/HANDOFF_001.md
 
 ## Objective and definition of done
 Simplify kits espelho-da-cidade and sala-situacao-fiscal into 3-hour FINAL PROJECTS (fewer tables,
@@ -35,6 +36,15 @@ repo for instructor-only files (user authorized creating it, but creation failed
 - assets/slides/*-projeto-final-1920x1080.png re-rendered; docs/ rebuilt (docs/handoffs restored).
 - Earlier commits: aa60c6e harness, 816ff21 slide, 569ba0a/0012bc2 Fiscal, de8d574 Espelho.
 
+## Done after commit 0b5af90 (chat deliverables, not in repo)
+- Pages deploy 8495056464 for 0b5af90: success (deploy for e8083ec showed error, superseded).
+- Gave instructor (pt-BR) a simple per-project student briefing and an explanation of fixing
+  accent/case/space variants: Trim/Clean/Capitalize, then Group By code with Max of name
+  (assumed ordinal ordering keeps accented spelling; NOT tested in Power BI Desktop).
+- Mermaid erDiagram for both models, validated with mermaid@11 parse+render in Chromium:
+  /tmp/claude-0/s/587925826461/scratchpad/mm/espelho.mmd, fiscal.mmd (+ .png sent to user).
+  Last step completed; no step interrupted.
+
 ## Decisions
 - Measure counts stated exactly instead of "cerca de 15" (guides define 17 and 20+1 optional).
 - LEIA-ME inside the Espelho ZIP still says "cerca de 15"; left as is to keep ZIP SHA-256 values
@@ -43,8 +53,7 @@ repo for instructor-only files (user authorized creating it, but creation failed
   the only complete gerar_fiscal_v2.py.
 
 ## Next steps
-1. Confirm Pages deploy for e8083ec: gh api repos/profmv/portal-projetos-powerbi/deployments?per_page=1
-   then .../deployments/<id>/statuses.
+1. (Done) Pages deploy verified for 0b5af90. Optionally copy the .mmd diagrams into the repo if asked.
 2. When the user creates a private repo (suggested profmv/portal-projetos-powerbi-docente) and
    grants the Claude GitHub App: add_repo (access push), clone, copy the instructor files, push.
 3. Get full gerar_fiscal_v2.py from C2 via send_message (instructor-file XML/CDATA), save to
