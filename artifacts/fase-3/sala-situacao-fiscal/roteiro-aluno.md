@@ -1,4 +1,4 @@
-Resumo. Projeto final do curso, em 3 horas: transforme uma tabela única e suja de execução fiscal municipal em um modelo estrela, crie cerca de 15 medidas em DAX e monte um painel que responda à pergunta do caso. Cenário e dados fictícios.
+Resumo. Projeto final do curso, em 3 horas: transforme uma tabela única e suja de execução fiscal municipal em um modelo estrela, crie 20 medidas em DAX e monte um painel que responda à pergunta do caso. Cenário e dados fictícios.
 
 # Sala de Situação Fiscal - roteiro do aluno (projeto final, 3 horas)
 
@@ -43,7 +43,7 @@ As colunas da tabela única têm prefixos que indicam a que entidade pertencem:
 | 0:00-0:20 | Entender o caso e os dados | 20 min | Pergunta anotada; colunas classificadas por prefixo; grão de cada grupo de colunas identificado. |
 | 0:20-1:15 | Power Query | 55 min | Consultas limpas e normalizadas em 6 tabelas, com totais conferidos. |
 | 1:15-1:45 | Modelagem | 30 min | Modelo estrela com relacionamentos 1:N, filtro em uma direção e calendário marcado. |
-| 1:45-2:30 | DAX | 45 min | Cerca de 15 medidas organizadas em uma tabela de medidas. |
+| 1:45-2:30 | DAX | 45 min | 20 medidas organizadas em uma tabela de medidas. |
 | 2:30-3:00 | Painel e conclusões | 30 min | 4 páginas de relatório, síntese escrita e checklist de entrega. |
 | **Total** | | **180 min** | |
 
@@ -65,7 +65,7 @@ Trabalhe sempre a partir de uma consulta base e crie as demais por **Referência
 8. **Datas.** `MUN-INICIO_CONSORCIO` mistura formatos de data e pode estar em branco (município fora do consórcio). Converta e mantenha os nulos.
 9. **Duplicatas.** Existem linhas repetidas por inteiro. Remova duplicatas considerando todas as colunas e compare a contagem de linhas antes e depois.
 10. **Estornos.** Alguns valores negativos são estornos legítimos. **Não filtre valores negativos.**
-11. Conferência: anote a soma de `EXE-LIQUIDADO` antes e depois das etapas 9 e 10. A diferença deve ser explicável apenas pelas duplicatas removidas.
+11. Conferência: anote a contagem de linhas e a soma de `EXE-LIQUIDADO` logo depois da etapa 5 e de novo depois da etapa 9. A diferença deve ser explicada apenas pelas duplicatas removidas.
 
 Desative o carregamento de `stg_execucao` (ela é só um ponto de partida).
 
@@ -121,7 +121,7 @@ Regras:
 
 ## 6. Medidas DAX (1:45-2:30)
 
-Implemente as medidas 1 a 19 (as essenciais somam cerca de 15; as de mínimos e tempo completam o conjunto). A medida 20 é opcional. Use sempre `DIVIDE` em razões. Formate valores como moeda e razões como percentual.
+Implemente as medidas 1 a 19 (a 17 tem duas versões, Saúde e Educação: 20 medidas no total). A medida 20 é opcional. Use sempre `DIVIDE` em razões. Formate valores como moeda e razões como percentual.
 
 | # | Medida | Definição |
 |---:|---|---|
@@ -144,7 +144,7 @@ Implemente as medidas 1 a 19 (as essenciais somam cerca de 15; as de mínimos e 
 | 17 | `Municípios abaixo do mínimo` | Contagem de municípios cujo percentual anual está abaixo do mínimo (uma medida para Saúde e outra para Educação; use `COUNTROWS` + `FILTER` sobre `VALUES(dim_municipio[codigo_municipio])`). |
 | 18 | `Liquidado YTD` | `TOTALYTD` de `Liquidado`. |
 | 19 | `Liquidado YoY %` | `Liquidado` / `Liquidado` do mesmo período do ano anterior (`SAMEPERIODLASTYEAR`) - 1. |
-| 20 | `Resultado orçamentário` (opcional) | `Receita Total` - `Liquidado`. |
+| 20 | `Resultado orçamentário` (opcional) | `Receita Total` - `Empenhado` (sem o filtro de função: `REMOVEFILTERS(dim_funcao)`). |
 
 Observações:
 

@@ -1,4 +1,4 @@
-Resumo. Projeto final de 3 horas: transformar uma tabela larga e suja do quadro de servidores de Porto das Acácias (2023-2025) e um arquivo auxiliar do censo em um modelo estrela de 8 tabelas, cerca de 15 medidas DAX e um relatório para o Conselho Municipal de Equidade.
+Resumo. Projeto final de 3 horas: transformar uma tabela larga e suja do quadro de servidores de Porto das Acácias (2023-2025) e um arquivo auxiliar do censo em um modelo estrela de 8 tabelas, 17 medidas DAX e um relatório para o Conselho Municipal de Equidade.
 
 # Espelho da Cidade - roteiro do projeto final (3 horas)
 
@@ -27,7 +27,7 @@ Uma pessoa (`SRV-id_servidor`) pode ter dois vínculos simultâneos (`QDR-matric
 | 0:00-0:20 | 20 min | Entender o caso e os dados | Pergunta reescrita com suas palavras; lista de colunas por prefixo; grão anotado. |
 | 0:20-1:20 | 60 min | Power Query | Consultas limpas e 8 tabelas carregadas. |
 | 1:20-1:50 | 30 min | Modelagem | Relacionamentos 1:N, calendário marcado, filtros em uma direção. |
-| 1:50-2:30 | 40 min | DAX | Cerca de 15 medidas validadas com uma tabela de conferência. |
+| 1:50-2:30 | 40 min | DAX | 17 medidas validadas com uma tabela de conferência. |
 | 2:30-3:00 | 30 min | Relatório e conclusões | 3 páginas e uma síntese com três recomendações. |
 | **Total** | **180 min** | | |
 
