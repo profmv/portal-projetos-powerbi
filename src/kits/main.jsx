@@ -427,7 +427,7 @@ function Story({ project }) {
   const [chapter, setChapter] = useState(0)
   const current = project.chapters[chapter]
   return <section className="story section-shell" id="roteiro">
-    <div className="section-heading"><div><span>Narrativa visual</span><h2>Cinco capítulos para organizar o relatório</h2></div><p>Escolha os visuais que ajudam a responder a pergunta de cada capítulo.</p></div>
+    <div className="section-heading"><div><span>Narrativa visual</span><h2>{['Um', 'Dois', 'Três', 'Quatro', 'Cinco', 'Seis'][project.chapters.length - 1] || project.chapters.length} capítulos para organizar o relatório</h2></div><p>Escolha os visuais que ajudam a responder a pergunta de cada capítulo.</p></div>
     <div className="story-layout">
       <div className="chapter-list" role="tablist" aria-label="Capítulos sugeridos" aria-orientation="vertical">
         {project.chapters.map(([title], index) => <button id={`chapter-tab-${index}`} type="button" key={title} role="tab" aria-controls="chapter-panel" aria-selected={chapter === index} tabIndex={chapter === index ? 0 : -1} onKeyDown={event => focusTab(event, index, project.chapters.length, setChapter)} onClick={() => setChapter(index)}><span>{String(index + 1).padStart(2, '0')}</span>{title}</button>)}
