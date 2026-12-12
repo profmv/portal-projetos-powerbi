@@ -27,8 +27,7 @@
   "main_csv": {
     "path": "1_tabela_unica/execucao_municipal_2023_2025.csv",
     "grain": "municipio x mes de competencia x funcao de governo (rows of all prefixes share this row grain, but MUN- and REC- columns belong to coarser entities)",
-    "rows_including_duplicates": 20783,
-    "rows_unique_grain": 20736,
+    "rows_approx": "about 20.8 thousand (as stated in LEIA-ME)",
     "columns": [
       {
         "name": "MUN-CODIGO",
@@ -94,7 +93,7 @@
         "name": "EXE-DOTACAO_ATUALIZADA",
         "prefix": "EXE",
         "type": "money",
-        "meaning": "Monthly share of the updated appropriation (disbursement schedule); additive over months."
+        "meaning": "Monthly quota of the updated appropriation (didactic apportionment); additive over months, the 12 months sum to the annual appropriation."
       },
       {
         "name": "EXE-EMPENHADO",
@@ -261,7 +260,11 @@
       "definition": "Liquidado / Dotação"
     },
     {
-      "name": "Restos a pagar do período (proxy)",
+      "name": "% Pago sobre Dotação",
+      "definition": "Pago / Dotação"
+    },
+    {
+      "name": "Restos a Pagar do Período (proxy)",
       "definition": "Empenhado - Pago"
     },
     {
@@ -317,8 +320,8 @@
       "definition": "Liquidado / Liquidado same period last year - 1"
     },
     {
-      "name": "Resultado orçamentário (optional)",
-      "definition": "Receita Total - Liquidado"
+      "name": "Resultado Orçamentário (optional)",
+      "definition": "Receita Total - Empenhado (Lei 4.320, art. 35)"
     },
     {
       "name": "Liquidado real (optional)",
