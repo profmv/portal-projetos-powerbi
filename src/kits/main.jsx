@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Accessibility, BookOpen, Boxes, Check, ChevronDown, CircleHelp, Database,
-  Download, Eye, FileArchive, FileText, Home, Layers3, Map, Menu,
-  Network, Presentation, ShieldCheck, Sparkles, Target, X,
+  Download, Expand, Eye, FileArchive, FileText, Home, Layers3, Map, Menu,
+  Minimize, Network, Presentation, ShieldCheck, Sparkles, Target, X,
 } from 'lucide-react'
 import './styles.css'
 
@@ -23,6 +23,29 @@ const projects = {
     scope: 'Educação, Saúde, Assistência Social, Serviços Urbanos, Finanças, Jurídico e Administração',
     hero: 'espelho-da-cidade-hero.png',
     stamp: 'Porto das Acácias / cenário fictício',
+    finalProject: {
+      duration: '3 horas',
+      lead: 'Esta é a sua chance de praticar tudo o que você aprendeu no curso, do dado bruto ao painel.',
+      caseLabel: 'Pergunta do caso',
+      question: 'O quadro da prefeitura se parece com a cidade que atende e as carreiras avançam no mesmo ritmo para todos?',
+      numbers: [['1 + 1', 'tabelas de origem'], ['8', 'tabelas no modelo'], ['~15', 'medidas em DAX'], ['2023-2025', 'anos analisados']],
+      planTitle: 'Sua jornada em 3 horas',
+      plan: [
+        ['0:00-0:20', 'Entender o caso e os dados', 'Leia a pergunta e inspecione as duas tabelas.'],
+        ['0:20-1:20', 'Power Query', 'Limpar, padronizar e normalizar em 8 tabelas.'],
+        ['1:20-1:50', 'Modelagem', 'Fatos, dimensões, relacionamentos 1:N e calendário.'],
+        ['1:50-2:30', 'DAX', 'Cerca de 15 medidas: CALCULATE, DIVIDE e tempo.'],
+        ['2:30-3:00', 'Painel e conclusões', 'Visuais, narrativa e síntese para a decisão.'],
+      ],
+      skillsTitle: 'O que você reutiliza',
+      skills: [
+        ['Power Query', 'Importar e limpar; padronizar texto, datas e moeda; remover duplicatas; despivotar; normalizar uma tabela larga em modelo estrela.'],
+        ['Modelagem', 'Fatos e dimensões, relacionamentos 1:N e tabela calendário.'],
+        ['DAX', 'Medidas básicas, CALCULATE, DIVIDE, inteligência de tempo e medidas de proporção.'],
+        ['Visualização e narrativa', 'Um painel claro que responde à pergunta e conta uma história.'],
+      ],
+      deliverable: 'Entrega: arquivo .pbix funcional e uma síntese curta com as suas conclusões.',
+    },
     stats: [
       ['8 aulas', 'Percurso sugerido'],
       ['Intermediário', 'Nível de Power BI'],
@@ -108,6 +131,29 @@ const projects = {
     scope: 'Estado de Serra Dourada e seus 96 municípios fictícios, incluindo Porto das Acácias',
     hero: 'sala-situacao-fiscal-hero.png',
     stamp: 'Serra Dourada / cenário fictício',
+    finalProject: {
+      duration: '3 horas',
+      lead: 'Esta é a sua chance de praticar tudo o que você aprendeu no curso, do dado bruto ao painel.',
+      caseLabel: 'Pergunta do caso',
+      question: 'Em quais etapas da receita e da despesa dos 96 municípios a execução perde ritmo antes de virar serviço?',
+      numbers: [['1 + 1', 'tabelas de origem'], ['6', 'tabelas no modelo'], ['~15', 'medidas em DAX'], ['96', 'municípios, 2023‑2025']],
+      planTitle: 'Sua jornada em 3 horas',
+      plan: [
+        ['0:00-0:20', 'Entender o caso e os dados', 'Leia a pergunta e inspecione as duas tabelas.'],
+        ['0:20-1:15', 'Power Query', 'Limpar, padronizar e normalizar em 6 tabelas.'],
+        ['1:15-1:45', 'Modelagem', 'Fatos, dimensões, relacionamentos 1:N e calendário.'],
+        ['1:45-2:30', 'DAX', 'Cerca de 15 medidas: CALCULATE, DIVIDE e tempo.'],
+        ['2:30-3:00', 'Painel e conclusões', 'Visuais, narrativa e síntese para a decisão.'],
+      ],
+      skillsTitle: 'O que você reutiliza',
+      skills: [
+        ['Power Query', 'Importar e limpar; padronizar texto, datas e moeda; remover duplicatas; despivotar; normalizar uma tabela larga em modelo estrela.'],
+        ['Modelagem', 'Fatos e dimensões, relacionamentos 1:N e tabela calendário.'],
+        ['DAX', 'Medidas básicas, CALCULATE, DIVIDE, inteligência de tempo e medidas de proporção.'],
+        ['Visualização e narrativa', 'Um painel claro que responde à pergunta e conta uma história.'],
+      ],
+      deliverable: 'Entrega: arquivo .pbix funcional e uma síntese curta com as suas conclusões.',
+    },
     stats: [
       ['8 aulas', 'Percurso sugerido'],
       ['Intermediário', 'Nível de Power BI'],
@@ -195,7 +241,7 @@ function useActiveSection(ids) {
 
 function Header({ project }) {
   const [open, setOpen] = useState(false)
-  const links = [['missao', 'Missão'], ['fontes', 'Fontes'], ['modelo', 'Modelo'], ['roteiro', 'Roteiro'], ['entrega', 'Entrega']]
+  const links = [['projeto-final', 'Projeto final'], ['missao', 'Missão'], ['fontes', 'Fontes'], ['modelo', 'Modelo'], ['roteiro', 'Roteiro'], ['entrega', 'Entrega']]
   const active = useActiveSection(useMemo(() => links.map(([id]) => id), []))
   return <header className="kit-nav">
     <a className="kit-brand" href={`${BASE}#projetos`} aria-label="Voltar ao portal de projetos"><span>PB</span><strong>Projetos Power BI</strong></a>
@@ -247,6 +293,88 @@ function Mission({ project }) {
       </article>)}</div>
       <p>Os personagens inspiram a investigação. Eles não correspondem a registros da base.</p>
     </div>}
+  </section>
+}
+
+function useFullscreen(ref) {
+  const [active, setActive] = useState(false)
+  const supported = typeof document !== 'undefined' && Boolean(document.fullscreenEnabled)
+  useEffect(() => {
+    const sync = () => setActive(document.fullscreenElement === ref.current)
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [ref])
+  const toggle = () => {
+    if (document.fullscreenElement === ref.current) document.exitFullscreen()
+    else ref.current?.requestFullscreen?.()
+  }
+  return { active, supported, toggle }
+}
+
+// 16:9 slide. All sizes scale with the container width (see the "Final project slide" block in styles.css).
+function SlideFrame({ project }) {
+  const data = project.finalProject
+  return <div className="fp-frame" data-slide-frame>
+    <article className="fp-slide" aria-labelledby="fp-title">
+      <div className="fp-grid" aria-hidden="true" />
+      <header className="fp-top">
+        <p className="fp-eyebrow">Projeto final do curso <span aria-hidden="true">/</span> <b>{project.title}</b></p>
+        <p className="fp-duration"><strong>{data.duration}</strong><span>para entregar</span></p>
+      </header>
+      <div className="fp-main">
+        <div className="fp-intro">
+          <h3 id="fp-title">Projeto final <span>do curso</span></h3>
+          <p className="fp-lead">{data.lead}</p>
+          <div className="fp-case"><span>{data.caseLabel}</span><p>{data.question}</p></div>
+          <dl className="fp-numbers">
+            {data.numbers.map(([value, label]) => <div key={label}><dt>{value}</dt><dd>{label}</dd></div>)}
+          </dl>
+        </div>
+        <div className="fp-plan">
+          <h4>{data.planTitle}</h4>
+          <ol>
+            {data.plan.map(([time, title, text]) => <li key={time}><time>{time}</time><div><strong>{title}</strong><span>{text}</span></div></li>)}
+          </ol>
+        </div>
+      </div>
+      <div className="fp-skills">
+        <h4>{data.skillsTitle}</h4>
+        <ul>{data.skills.map(([title, text]) => <li key={title}><strong>{title}</strong><span>{text}</span></li>)}</ul>
+      </div>
+      <p className="fp-deliverable"><Check aria-hidden="true" />{data.deliverable}<small>Cenário e dados fictícios</small></p>
+    </article>
+  </div>
+}
+
+function FinalProjectSlide({ project }) {
+  const data = project.finalProject
+  const stageRef = useRef(null)
+  const exitRef = useRef(null)
+  const { active, supported, toggle } = useFullscreen(stageRef)
+  // Fullscreen hides the page controls, so keyboard focus moves to the exit button inside the stage.
+  useEffect(() => { if (active) exitRef.current?.focus() }, [active])
+  const png = `${BASE}assets/slides/${project.slug}-projeto-final-1920x1080.png`
+  return <section className="final-project section-shell" id="projeto-final" aria-labelledby="fp-heading">
+    <div className="section-heading">
+      <div><span>Contexto do projeto final</span><h2 id="fp-heading">O que esperar do projeto final</h2></div>
+      <p>Este é o último desafio do curso. Use o slide para alinhar a turma antes de abrir os dados.</p>
+    </div>
+    <div className="fp-actions">
+      {supported && <button className="primary-action" type="button" aria-pressed={active} onClick={toggle}><Expand /> Ver em tela cheia</button>}
+      <a className="secondary-action" href={png} download><Download /> Baixar slide (PNG)</a>
+    </div>
+    <div className="fp-stage" ref={stageRef}>
+      <SlideFrame project={project} />
+      {active && <button className="fp-exit" ref={exitRef} type="button" onClick={toggle}><Minimize /> Sair da tela cheia <small>(Esc)</small></button>}
+    </div>
+    <div className="fp-text" aria-label="Resumo em texto do projeto final">
+      <h3>{data.caseLabel}</h3><p>{data.question}</p>
+      <h3>{data.planTitle}</h3>
+      <ol>{data.plan.map(([time, title, text]) => <li key={time}><time>{time}</time><strong>{title}</strong> {text}</li>)}</ol>
+      <h3>{data.skillsTitle}</h3>
+      <ul>{data.skills.map(([title, text]) => <li key={title}><strong>{title}.</strong> {text}</li>)}</ul>
+      <p className="fp-text-delivery">{data.deliverable}</p>
+    </div>
   </section>
 }
 
@@ -354,7 +482,9 @@ function App() {
   const slug = document.documentElement.dataset.project
   const project = projects[slug] || projects['espelho-da-cidade']
   useEffect(() => { document.body.dataset.theme = project.variant }, [project.variant])
-  return <><a className="skip-link" href="#conteudo">Ir para o conteúdo</a><Header project={project} /><main id="conteudo" tabIndex={-1}><Hero project={project} /><Mission project={project} /><Sources project={project} /><Model project={project} /><Story project={project} /><EthicsGlossary project={project} /><Delivery project={project} /></main><Footer project={project} /></>
+  // ?slide=1 renders only the 16:9 slide, used by tools/render_slides.mjs to export the PNG.
+  if (new URLSearchParams(location.search).has('slide')) return <div className="fp-render"><SlideFrame project={project} /></div>
+  return <><a className="skip-link" href="#conteudo">Ir para o conteúdo</a><Header project={project} /><main id="conteudo" tabIndex={-1}><Hero project={project} /><FinalProjectSlide project={project} /><Mission project={project} /><Sources project={project} /><Model project={project} /><Story project={project} /><EthicsGlossary project={project} /><Delivery project={project} /></main><Footer project={project} /></>
 }
 
 createRoot(document.getElementById('root')).render(<App />)
