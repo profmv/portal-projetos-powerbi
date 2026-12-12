@@ -1,0 +1,122 @@
+{
+  "spec_version": "2.0",
+  "kit": "espelho-da-cidade",
+  "audience": "Wave-2 writer (student guide and kit page). Public-safe: no measure values, no defect counts or locations.",
+  "generated_by": "C1 (dataset engineer); generator and answer key are instructor-only and not in the repository",
+  "scenario": "Porto das Acacias (fictional). Client: Conselho Municipal de Equidade. Question: does the municipal workforce mirror the population it serves, and do career, pay and leadership advance at the same pace for all groups?",
+  "time_budget_hours": 3,
+  "zip": {
+    "path": "artifacts/fase-2/saidas/base-v1-espelho-da-cidade.zip",
+    "members": [
+      { "path": "1_tabela_unica/quadro_servidores_2023_2025.csv", "rows": 32166, "columns": 34, "role": "Single wide, deliberately dirty table (one row per vinculo x year)" },
+      { "path": "2_auxiliar/censo_distritos.csv", "rows": 84, "columns": 9, "role": "Population by ano x distrito x sexo, one column per raca/cor plus a Total column" },
+      { "path": "LEIA-ME.md", "role": "Student notes in pt-BR: context, files, column dictionary, tasks" }
+    ],
+    "encoding": "UTF-8 without BOM",
+    "separator": ";",
+    "decimal_and_locale": "Portuguese (Brazil); import as text first, then type"
+  },
+  "grain": {
+    "main_file": "One row per vinculo (QDR-matricula) per year (QDR-ano in 2023, 2024, 2025) for every vinculo active on at least one day of the year. Attributes are the state on 31 December, or on the last active day for vinculos that ended during the year.",
+    "rows_after_cleaning": 32116,
+    "rows_per_year_after_cleaning": { "2023": 10510, "2024": 10725, "2025": 10881 },
+    "person_vs_vinculo": "A person (SRV-id_servidor) can hold two concurrent vinculos (second vinculo has suffix B). Counting people requires DISTINCTCOUNT on SRV-id_servidor.",
+    "census_file": "One row per ano x distrito x sexo (3 years x 14 districts x 2 sexes)."
+  },
+  "columns": [
+    { "name": "SRV-id_servidor", "prefix": "SRV", "type": "text key", "meaning": "Opaque person id (P00001)", "reliable_key": true },
+    { "name": "SRV-ano_nascimento", "prefix": "SRV", "type": "integer", "meaning": "Birth year (no full birth date, LGPD posture)" },
+    { "name": "SRV-genero", "prefix": "SRV", "type": "category", "meaning": "Mulher or Homem" },
+    { "name": "SRV-raca_cor", "prefix": "SRV", "type": "category", "meaning": "IBGE race/colour (Branca, Preta, Parda, Amarela, Indigena) or Nao declarada; relates to dim_raca_cor" },
+    { "name": "SRV-deficiencia_declarada", "prefix": "SRV", "type": "category", "meaning": "Sim, Nao or Nao declarada (three states, not a plain boolean)" },
+    { "name": "QDR-ano", "prefix": "QDR", "type": "integer", "meaning": "Reference year; with QDR-matricula forms the fact grain", "reliable_key": true },
+    { "name": "QDR-matricula", "prefix": "QDR", "type": "text key", "meaning": "Vinculo id (M00024A, M00024B)", "reliable_key": true },
+    { "name": "QDR-tipo_vinculo", "prefix": "QDR", "type": "category", "meaning": "Employment type" },
+    { "name": "QDR-modalidade_ingresso", "prefix": "QDR", "type": "category", "meaning": "Ampla concorrencia, Cota racial, Cota PcD, Anterior a 2015, Nao informada" },
+    { "name": "QDR-data_ingresso", "prefix": "QDR", "type": "date", "meaning": "Vinculo start date" },
+    { "name": "QDR-data_fim", "prefix": "QDR", "type": "date (nullable)", "meaning": "First day without the vinculo; empty when still active" },
+    { "name": "QDR-situacao_31dez", "prefix": "QDR", "type": "category", "meaning": "Ativo (active on 31 Dec) or Desligado (left during the year)" },
+    { "name": "QDR-motivo_desligamento", "prefix": "QDR", "type": "category (nullable)", "meaning": "Aposentadoria or Saida voluntaria" },
+    { "name": "QDR-carga_horaria_semanal", "prefix": "QDR", "type": "integer (hours)", "meaning": "Weekly contracted hours (40 or 20)" },
+    { "name": "QDR-remuneracao_bruta_dez", "prefix": "QDR", "type": "decimal (BRL, nullable)", "meaning": "December gross pay (base + bonus + overtime + commissioned share); empty when not active on 31 Dec. Not annualized." },
+    { "name": "QDR-funcao_lideranca", "prefix": "QDR", "type": "boolean", "meaning": "Holds a commissioned leadership post on the reference date" },
+    { "name": "QDR-faixa_lideranca", "prefix": "QDR", "type": "category (nullable)", "meaning": "Faixa superior, Segunda faixa, Demais faixas" },
+    { "name": "QDR-dias_no_quadro", "prefix": "QDR", "type": "integer (days)", "meaning": "Calendar days active in the year (exposure denominator)" },
+    { "name": "QDR-dias_afastamento_saude", "prefix": "QDR", "type": "integer (days)", "meaning": "Calendar days of health absence in the year, overlaps already merged" },
+    { "name": "QDR-dias_licenca_parental", "prefix": "QDR", "type": "integer (days)", "meaning": "Maternity/paternity leave days; not health absence" },
+    { "name": "CAR-codigo_cargo", "prefix": "CAR", "type": "text key", "meaning": "Cargo code (C001-C004)", "reliable_key": true },
+    { "name": "CAR-cargo", "prefix": "CAR", "type": "text", "meaning": "Cargo name" },
+    { "name": "CAR-escolaridade_exigida", "prefix": "CAR", "type": "category", "meaning": "Required schooling for the cargo" },
+    { "name": "CAR-nivel", "prefix": "CAR", "type": "text key", "meaning": "Career level N1-N3; with CAR-codigo_cargo forms the dim_cargo key", "reliable_key": true },
+    { "name": "CAR-ordem_nivel", "prefix": "CAR", "type": "integer", "meaning": "Sort order of the level (1-3)" },
+    { "name": "UNI-codigo_unidade", "prefix": "UNI", "type": "text key", "meaning": "Unit code (U0203)", "reliable_key": true },
+    { "name": "UNI-nome_unidade", "prefix": "UNI", "type": "text", "meaning": "Unit name" },
+    { "name": "UNI-tipo_unidade", "prefix": "UNI", "type": "category", "meaning": "Unit type (Unidade fisica, Escola)" },
+    { "name": "UNI-codigo_secretaria", "prefix": "UNI", "type": "text key", "meaning": "Secretariat code (S01-S07)", "reliable_key": true },
+    { "name": "UNI-secretaria", "prefix": "UNI", "type": "text", "meaning": "Secretariat name" },
+    { "name": "UNI-codigo_distrito_trabalho", "prefix": "UNI", "type": "text code", "meaning": "District where the unit is located (workplace role, not residence); unit attribute", "reliable_key": true },
+    { "name": "DIS-codigo_distrito", "prefix": "DIS", "type": "text key", "meaning": "Residence district code (D01-D14); relates to dim_distrito", "reliable_key": true },
+    { "name": "DIS-nome_distrito", "prefix": "DIS", "type": "text", "meaning": "Residence district name" },
+    { "name": "DIS-tipo_territorio", "prefix": "DIS", "type": "category", "meaning": "Centro or Periferia" }
+  ],
+  "census_columns": [
+    { "name": "ano", "type": "integer", "meaning": "2023-2025" },
+    { "name": "distrito", "type": "integer", "meaning": "District number; must be converted to the D01-D14 format of the main file" },
+    { "name": "sexo", "type": "category", "meaning": "Feminino or Masculino (census sex, not the registry gender)" },
+    { "name": "Branca|Preta|Parda|Amarela|Indigena", "type": "integer", "meaning": "Inhabitants per race/colour (wide; Unpivot required)" },
+    { "name": "Total", "type": "integer", "meaning": "Row total of the race columns; must not be unpivoted with them" }
+  ],
+  "target_model": {
+    "tables": [
+      { "name": "fato_quadro", "grain": "vinculo x year", "key": "QDR-matricula + QDR-ano", "rows": 32116, "foreign_keys": ["SRV-id_servidor", "CAR-codigo_cargo + CAR-nivel", "UNI-codigo_unidade", "DIS-codigo_distrito", "data_referencia (31/12 of QDR-ano)"] },
+      { "name": "dim_servidor", "grain": "person", "key": "SRV-id_servidor", "rows": 11788, "attributes": ["ano_nascimento", "genero", "raca_cor", "deficiencia_declarada"] },
+      { "name": "dim_cargo", "grain": "cargo x level", "key": "CAR-codigo_cargo + CAR-nivel (composite; build a text key such as C003-N2)", "rows": 12, "attributes": ["cargo", "escolaridade_exigida", "nivel", "ordem_nivel"] },
+      { "name": "dim_unidade", "grain": "unit", "key": "UNI-codigo_unidade", "rows": 61, "attributes": ["nome_unidade", "tipo_unidade", "codigo_secretaria", "secretaria", "codigo_distrito_trabalho"] },
+      { "name": "dim_distrito", "grain": "district", "key": "codigo_distrito (D01-D14)", "rows": 14, "attributes": ["nome_distrito", "tipo_territorio"], "related_facts": ["fato_quadro (residence)", "fato_censo"] },
+      { "name": "dim_raca_cor", "grain": "race/colour category", "key": "raca_cor", "rows": 6, "attributes": ["grupo (Negra = Preta + Parda)", "declarada (false for Nao declarada)"], "related_tables": ["dim_servidor (snowflake) or fato_quadro", "fato_censo"] },
+      { "name": "fato_censo", "grain": "year x district x sex x race/colour", "key": "ano + codigo_distrito + sexo + raca_cor", "rows": 420, "foreign_keys": ["codigo_distrito", "raca_cor", "data_referencia (31/12 of ano)"] },
+      { "name": "dim_calendario", "grain": "day (or year)", "key": "Data", "coverage": "2010-01-01 to 2025-12-31 or at least the three reference dates", "related_facts": ["fato_quadro[data_referencia]", "fato_censo[data_referencia]"] }
+    ],
+    "relationships": "One-to-many, single direction from dimension to fact. Gender (Mulher/Homem) and census sex (Feminino/Masculino) are not linked by a shared dimension in the 8-table model; comparisons across them must be explicit."
+  },
+  "measures": [
+    { "name": "Vinculos ativos", "definition": "Number of fact rows with situacao Ativo (vinculos active on 31 Dec of the year in context)." },
+    { "name": "Servidores ativos", "definition": "Distinct people (SRV-id_servidor) with at least one active vinculo on 31 Dec." },
+    { "name": "% mulheres", "definition": "Active people with gender Mulher divided by Servidores ativos." },
+    { "name": "% pessoas negras", "definition": "Active people with raca_cor Preta or Parda divided by Servidores ativos (Nao declarada stays in the denominator; state this)." },
+    { "name": "Remuneracao total", "definition": "Sum of December gross pay over active vinculos." },
+    { "name": "Remuneracao mediana", "definition": "Median of December gross pay over active vinculos." },
+    { "name": "Gap salarial de genero", "definition": "1 - (median December pay of women / median December pay of men), over active vinculos." },
+    { "name": "% lideranca", "definition": "Active vinculos holding a leadership post divided by Vinculos ativos." },
+    { "name": "% mulheres na lideranca", "definition": "Active leadership vinculos held by women divided by all active leadership vinculos." },
+    { "name": "Admissoes", "definition": "Fact rows whose data_ingresso falls in the year of the row." },
+    { "name": "Desligamentos", "definition": "Fact rows whose data_fim falls in the year of the row (situacao Desligado)." },
+    { "name": "Rotatividade", "definition": "Desligamentos divided by the average of vinculos active at the start of the year (data_ingresso before 1 January) and Vinculos ativos on 31 Dec." },
+    { "name": "Absenteismo", "definition": "Sum of health absence days divided by sum of dias_no_quadro, over all rows of the year. Parental leave excluded." },
+    { "name": "Populacao", "definition": "Sum of inhabitants in fato_censo." },
+    { "name": "Indice de representacao", "definition": "Share of a race/colour group among active people with declared race, divided by the share of that group in the population, for the same year (and district of residence, if filtered). 1 means parity." },
+    { "name": "Variacao YoY (servidores ativos)", "definition": "Servidores ativos in the year divided by Servidores ativos in the previous year, minus 1; blank for the first year." },
+    { "name": "Supressao n<10", "definition": "Protected versions of percentage measures (e.g. % pessoas negras (protegido)) return BLANK when the number of people in the denominator is below 10." }
+  ],
+  "dirtiness_categories": [
+    "Leading/trailing spaces in text columns",
+    "Mixed letter case in text columns",
+    "Accents dropped in part of the rows",
+    "Category synonyms for the same meaning (gender, race/colour, employment type, year-end status)",
+    "Mixed boolean encodings (Sim/Nao/S/N/1/0/true/false) and a three-state field with variant spellings",
+    "Several date formats in the same column (ISO, day-first with different separators, compact digits)",
+    "Money as text with currency symbol and thousands separator in part of the rows",
+    "Unit text in numeric columns (hours, days)",
+    "Exact duplicate rows",
+    "Inverted dates (end before start) in a small share of rows",
+    "Census: wide layout by race/colour with a Total column, district key in a different format, census sex vs registry gender vocabulary"
+  ],
+  "never_dirty": ["SRV-id_servidor", "QDR-matricula", "QDR-ano", "CAR-codigo_cargo", "CAR-nivel", "UNI-codigo_unidade", "UNI-codigo_secretaria", "UNI-codigo_distrito_trabalho", "DIS-codigo_distrito"],
+  "notes_for_writer": [
+    "Do not list individual defects to students; the LEIA-ME asks them to inventory and document what they find.",
+    "QDR-tipo_vinculo has a single meaning in 2023-2025 (all temporary contracts ended earlier); it still needs synonym cleaning.",
+    "Remuneration is the December payroll only; partial-year vinculos have no remuneration value by design.",
+    "Health absence rates are low (well under 1 percent of exposure days); present absenteeism with enough decimals.",
+    "Index of representation should exclude Nao declarada from the workforce denominator because the census has no such category."
+  ]
+}
