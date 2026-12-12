@@ -1,0 +1,42 @@
+{
+  "protocol_version": "1.0",
+  "task_id": "C3",
+  "status": "done",
+  "metadata": {
+    "reported_at": "2026-12-12T13:00:00-03:00",
+    "model": "sonnet",
+    "session_id": "session_01M5omcg6v2fq5AQme1gR7w2",
+    "branch": "claude/hopeful-curie-wj034c-c3-slide",
+    "head_commit": "7f34a1b842eed3d94c48d149e1fa140e22bdc53b"
+  },
+  "summary": "Added a data-driven 16:9 'Projeto final' slide (section id projeto-final, right after the Hero, nav link 'Projeto final') to both kit pages, with a Fullscreen API button, a PNG download link, a text summary for narrow screens, and tools/render_slides.mjs that renders 1920x1080 PNGs via Playwright (?slide=1 render mode). Per-kit content lives in the new finalProject field of each project object.",
+  "acceptance": [
+    { "id": "A1", "result": "pass", "evidence": "Playwright capture of console errors and page errors on both kit pages at 1280px and 390px, and during the PNG render: 0 errors in all 6 runs." },
+    { "id": "A2", "result": "pass", "evidence": "PIL: espelho-da-cidade-projeto-final-1920x1080.png and sala-situacao-fiscal-projeto-final-1920x1080.png are both (1920, 1080)." },
+    { "id": "A3", "result": "pass", "evidence": "Playwright: button 'Ver em tela cheia' and link 'Baixar slide (PNG)' both present and receive focus; href resolves to the PNG (HTTP 200 on dev server). Fullscreen entered (document.fullscreenElement set), focus moved to the in-stage exit button, and the exit button left fullscreen. Native Esc could not be verified because headless Chromium does not honour Esc for fullscreen exit; Esc is browser behaviour and the on-screen exit button shows an (Esc) hint." },
+    { "id": "A4", "result": "pass", "evidence": "Both finalProject blocks contain '3 horas', Power Query, Modelagem, DAX, CALCULATE, DIVIDE, despivotar, duplicatas, calendario, 1:N, .pbix; slide title is 'Projeto final do curso'. No emoji characters found in main.jsx." },
+    { "id": "A5", "result": "pass", "evidence": "git diff --stat against base touches only src/kits/main.jsx and src/kits/styles.css, plus new tools/render_slides.mjs, assets/slides/*.png and .agents/reports/C3.json; all are listed outputs. No existing data fields edited (only a nav links array entry, a lucide import line, and the App render line)." }
+  ],
+  "outputs": [
+    { "path": "src/kits/main.jsx", "description": "finalProject data for both kits, useFullscreen hook, SlideFrame and FinalProjectSlide components, nav link, ?slide=1 render mode in App." },
+    { "path": "src/kits/styles.css", "description": "Delimited 'Final project slide' block appended; container-query based scaling, compact cover below 720px frame width, text summary under 780px viewport." },
+    { "path": "tools/render_slides.mjs", "description": "Playwright render script (starts vite on port 5199 or targets --url); documented header." },
+    { "path": "assets/slides/espelho-da-cidade-projeto-final-1920x1080.png", "description": "1920x1080 slide PNG." },
+    { "path": "assets/slides/sala-situacao-fiscal-projeto-final-1920x1080.png", "description": "1920x1080 slide PNG." },
+    { "path": ".agents/reports/C3.json", "description": "This report." }
+  ],
+  "subagents": [
+    { "role": "visual/accessibility reviewer", "model": "sonnet", "task": "Review both PNGs, the 390px cover and the 1280px embed for legibility, contrast, overflow and typos.", "outcome": "Found small muted text, crowded bottom band, awkward stat caption wraps and mobile eyebrow wrap. Fixed: larger minimum sizes (about 22px), lighter muted colour inside the slide, shorter stat captions, wider fourth skill card, balanced mobile cover. Skip-link and left-gutter findings were screenshot artifacts of element-only captures." }
+  ],
+  "risks": [
+    "Wave-2 data edits: numbers (8 and 6 tables, about 15 measures, 96 municipios, 2023-2025) and the 3-hour timelines are placeholders in finalProject; the manager should adjust after C1/C2 and C4/C5 (re-run node tools/render_slides.mjs, PNGs must be regenerated).",
+    "PNGs use fonts of the render machine: Inter is installed, but Georgia falls back to a Times-like serif (Liberation Serif) so the serif look can differ from a Windows render.",
+    "Case questions per kit are proposals written from the existing kit copy; the manager or instructor may want to reword them."
+  ],
+  "pending": [
+    "Manager: rebuild docs/ (npm run build) so assets/slides is copied; vite.config.js already copies assets/.",
+    "Manager: regenerate PNGs after any change to finalProject data."
+  ],
+  "handoff": null,
+  "needs_user": []
+}
